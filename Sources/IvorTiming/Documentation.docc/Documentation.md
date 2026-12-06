@@ -56,6 +56,7 @@ conversion, quantization, and error handling.
 - ``BeatDuration``
 - ``WallDuration``
 - ``DirectedDuration``
+- ``PositiveDuration``
 - ``DurationProtocol``
 
 ### Tempo

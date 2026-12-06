@@ -11,8 +11,8 @@ extension TempoMap {
     /// - Parameter factor:     A rational number ≥ 1 by which to stretch the selected entry beat
     ///                         times.
     /// - Parameter anchor:     The low beat-time bound to stretch beat times relative to. `nil`
-    ///                         resolves to the map’s own range, or — when `entryIDs` is non-`nil`
-    ///                         — the selected entries’ own range.
+    ///                         resolves to the beat time of the first entry in the map, or —
+    ///                         when `entryIDs` is non-`nil` — of the first selected entry.
     /// - Parameter entryIDs:   The identities of the entries to augment, or `nil` to augment every
     ///                         entry in the map.
     ///
@@ -60,8 +60,8 @@ extension TempoMap {
     /// - Parameter factor:     A rational number ≥ 1 by which to compress the selected entry beat
     ///                         times.
     /// - Parameter anchor:     The low beat-time bound to compress beat times relative to. `nil`
-    ///                         resolves to the map’s own range, or — when `entryIDs` is non-`nil`
-    ///                         — the selected entries’ own range.
+    ///                         resolves to the beat time of the first entry in the map, or —
+    ///                         when `entryIDs` is non-`nil` — of the first selected entry.
     /// - Parameter entryIDs:   The identities of the entries to diminish, or `nil` to diminish
     ///                         every entry in the map.
     ///

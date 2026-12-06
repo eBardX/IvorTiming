@@ -20,6 +20,16 @@ extension TimeBasisTests {
     }
 
     @Test
+    func codable_invalidValueThrows() {
+        let data = Data("\"bar\"".utf8)
+
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(TimeBasis.self,
+                                     from: data)
+        }
+    }
+
+    @Test
     func comparable() {
         #expect(TimeBasis.beat < TimeBasis.wall)
         #expect(!(TimeBasis.wall < TimeBasis.beat))

@@ -7,7 +7,7 @@ extension TempoMap {
     /// A position of an entry in a ``TempoMap``.
     ///
     /// Opaque rather than a plain `Int`, so that an integer literal such as `tempoMap[1]` still
-    /// means the beat time passed to ``TempoMap/subscript(_:)``, never a position. Like an array
+    /// means the beat time passed to ``TempoMap/subscript(_:)-(BeatTime)``, never a position. Like an array
     /// index, a position is valid only until the tempo map is next modified; to keep addressing an
     /// entry across edits, use its ``TempoMap/Entry/entryID``.
     public struct Index {

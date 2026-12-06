@@ -110,6 +110,8 @@ extension TempoMap {
 
     /// Merges the entries from another tempo map into this tempo map.
     ///
+    /// This tempo map keeps its own ``defaultTempo``; the default tempo of `other` is ignored.
+    ///
     /// - Parameter other:  The tempo map whose entries are merged into this
     ///                     tempo map.
     public mutating func merge(with other: Self) {
@@ -117,7 +119,7 @@ extension TempoMap {
         else { return }
 
         guard !entries.isEmpty
-        else { self = other; return }
+        else { entries = other.entries; hasExtras = other.hasExtras; return }
 
         entries.append(contentsOf: other.entries)
         entries.sort()

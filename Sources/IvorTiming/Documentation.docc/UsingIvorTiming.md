@@ -81,6 +81,16 @@ let back = downbeat.duration(to: 2)!    // 2 whole notes, backward
 downbeat.moved(by: back)                // 2
 ```
 
+Where a length must not be zero, such as a note value or the time a performer
+needs to make a change, wrap it in a ``PositiveDuration``, whose initializer
+returns `nil` for zero:
+
+```swift
+let changeTime = PositiveDuration(WallDuration(doubleValue: 3)!)!  // 3 seconds
+
+PositiveDuration(BeatDuration.zero)     // nil
+```
+
 A zero duration must have the direction ``TimeDirection/same``, and a nonzero
 one ``TimeDirection/forward`` or ``TimeDirection/backward``.
 

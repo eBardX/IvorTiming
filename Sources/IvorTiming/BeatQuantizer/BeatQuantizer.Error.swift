@@ -8,10 +8,10 @@ extension BeatQuantizer {
 
     /// An error that can occur while performing a beat quantizer operation.
     public enum Error {
-        /// The subdivision factor array is empty.
+        /// An empty array of subdivision factors.
         case emptyFactors
 
-        /// A subdivision factor is invalid.
+        /// A subdivision factor that is not positive.
         case invalidFactor(Int)
     }
 }

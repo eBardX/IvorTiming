@@ -9,7 +9,7 @@ private import XestiTools
 /// The converter captures the tempo map’s state at the moment of creation and
 /// is unaffected by subsequent changes to the source map.
 ///
-/// At a steady tempo, a beat time in whole notes lasts its length × 60 /
+/// At a steady tempo, a length of beat time lasts its length × 60 /
 /// ``Tempo/numberValue`` seconds. At ♩ = 60 (15 whole notes per minute), for
 /// example, a whole note lasts 4 seconds.
 public struct TimeConverter {

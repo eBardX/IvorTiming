@@ -4,7 +4,7 @@ public import XestiTools
 
 /// An error that can occur while parsing a string value.
 public enum ParseError {
-    /// The time basis is unrecognized.
+    /// A time basis string that is not recognized.
     case invalidTimeBasis(String)
 }
 

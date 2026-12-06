@@ -121,7 +121,8 @@ extension TempoTests {
 
     @Test
     func numberValue_meterTableVectors() {
-        // METER_TABLE.md 1.10, Tempo table (the ramp row is in TempoMapTests).
+        // Tempos as whole notes per minute (a ramp's midpoint is checked in
+        // TempoMapTests).
         #expect(Tempo.default.numberValue == 15)
         #expect(Tempo(120).numberValue == 30)
         #expect(dottedQuarter(90).numberValue == frac(135, 4))

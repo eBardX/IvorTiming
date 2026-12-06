@@ -49,8 +49,8 @@ extension TimeConverterTests {
 
     @Test
     func dottedQuarter67_isExactOverFiveMinutes() {
-        // METER_TABLE.md 1.10: ♩. = 67 is 201/8 whole notes per minute, stored exactly, so five
-        // minutes is exactly 1005/8 whole notes.
+        // ♩. = 67 is 201/8 whole notes per minute, stored exactly, so five minutes is exactly
+        // 1005/8 whole notes.
         let tconv = TimeConverter(tempoMap: TempoMap(defaultTempo: dottedQuarter(67)))
         let fiveMinutes = WallTime(300_000_000)
 

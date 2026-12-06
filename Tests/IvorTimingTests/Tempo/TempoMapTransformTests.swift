@@ -12,6 +12,15 @@ struct TempoMapTransformTests {
 
 extension TempoMapTransformTests {
     @Test
+    func augment_emptyMapIsNoOp() throws {
+        var map = TempoMap()
+
+        try map.augment(by: Number(2))
+
+        #expect(map.isEmpty)
+    }
+
+    @Test
     func augment_entryIDsRestrictsAffectedEntries() throws {
         var map = TempoMap()
         let t120 = Tempo(120)
@@ -29,6 +38,20 @@ extension TempoMapTransformTests {
         }
 
         #expect(beatTimes.sorted() == [0, 4])
+    }
+
+    @Test
+    func augment_factorOneIsNoOp() throws {
+        var map = TempoMap()
+
+        map.insert(beatTime: 1, tempo: .default)
+        map.insert(beatTime: 3, tempo: Tempo(120))
+
+        let original = map
+
+        try map.augment(by: Number(1))
+
+        #expect(map == original)
     }
 
     @Test
@@ -87,6 +110,20 @@ extension TempoMapTransformTests {
     }
 
     @Test
+    func augment_noSelectedEntriesIsNoOp() throws {
+        var map = TempoMap()
+
+        map.insert(beatTime: 1, tempo: .default)
+        map.insert(beatTime: 3, tempo: Tempo(120))
+
+        let original = map
+
+        try map.augment(by: Number(2), entryIDs: [TempoMap.EntryID()])
+
+        #expect(map == original)
+    }
+
+    @Test
     func augment_scalesBeatTimes() throws {
         var map = TempoMap()
         let t120 = Tempo(120)
@@ -124,12 +161,55 @@ extension TempoMapTransformTests {
     }
 
     @Test
+    func diminish_entryIDsRestrictsAffectedEntries() throws {
+        var map = TempoMap()
+
+        let entryID2 = map.insert(beatTime: 2, tempo: .default).entryID
+        let entryID8 = map.insert(beatTime: 8, tempo: Tempo(120)).entryID
+
+        try map.diminish(by: Number(2), anchor: 0, entryIDs: [entryID8])
+
+        let beatTimes = Dictionary(uniqueKeysWithValues: map.map { ($0.entryID, $0.beatTime) })
+
+        #expect(beatTimes[entryID2] == 2)
+        #expect(beatTimes[entryID8] == 4)
+    }
+
+    @Test
+    func diminish_factorOneIsNoOp() throws {
+        var map = TempoMap()
+
+        map.insert(beatTime: 1, tempo: .default)
+        map.insert(beatTime: 3, tempo: Tempo(120))
+
+        let original = map
+
+        try map.diminish(by: Number(1))
+
+        #expect(map == original)
+    }
+
+    @Test
     func diminish_invalidFactor() {
         var map = TempoMap()
 
         #expect(throws: TempoMap.Error.self) {
             try map.diminish(by: Number(0))
         }
+    }
+
+    @Test
+    func diminish_noSelectedEntriesIsNoOp() throws {
+        var map = TempoMap()
+
+        map.insert(beatTime: 1, tempo: .default)
+        map.insert(beatTime: 3, tempo: Tempo(120))
+
+        let original = map
+
+        try map.diminish(by: Number(2), entryIDs: [TempoMap.EntryID()])
+
+        #expect(map == original)
     }
 
     @Test
@@ -150,6 +230,20 @@ extension TempoMapTransformTests {
         }
 
         #expect(beatTimes.sorted() == [2, 4])
+    }
+
+    @Test
+    func move_backwardPastZeroThrows() {
+        var map = TempoMap()
+
+        map.insert(beatTime: 1, tempo: .default)
+
+        let directedDuration = DirectedDuration(duration: BeatDuration(2),
+                                                direction: .backward)
+
+        #expect(throws: TempoMap.Error.moveFailure(1)) {
+            try map.move(by: directedDuration)
+        }
     }
 
     @Test
@@ -191,6 +285,30 @@ extension TempoMapTransformTests {
         }
 
         #expect(beatTimes == [2])
+    }
+
+    @Test
+    func move_zeroDurationIsNoOp() throws {
+        var map = TempoMap()
+
+        map.insert(beatTime: 1, tempo: .default)
+
+        let original = map
+
+        try map.move(by: DirectedDuration(duration: .zero,
+                                          direction: .same))
+
+        #expect(map == original)
+    }
+
+    @Test
+    func quantize_emptyMapIsNoOp() throws {
+        var map = TempoMap()
+        let quantizer = try BeatQuantizer(factors: [4])
+
+        map.quantize(using: quantizer)
+
+        #expect(map.isEmpty)
     }
 
     @Test
@@ -236,6 +354,15 @@ extension TempoMapTransformTests {
         }
 
         #expect(beatTimes.sorted() == [0, 4])
+    }
+
+    @Test
+    func reverse_emptyMapIsNoOp() throws {
+        var map = TempoMap()
+
+        try map.reverse()
+
+        #expect(map.isEmpty)
     }
 
     @Test
@@ -310,6 +437,20 @@ extension TempoMapTransformTests {
         }
 
         #expect(beatTimes.sorted() == [0, 2])
+    }
+
+    @Test
+    func reverse_noSelectedEntriesIsNoOp() throws {
+        var map = TempoMap()
+
+        map.insert(beatTime: 1, tempo: .default)
+        map.insert(beatTime: 3, tempo: Tempo(120))
+
+        let original = map
+
+        try map.reverse(entryIDs: [TempoMap.EntryID()])
+
+        #expect(map == original)
     }
 
     @Test
@@ -543,7 +684,7 @@ extension TempoMapTransformTests {
 
         let after = TimeConverter(tempoMap: tmap)
 
-        // METER_TABLE.md 1.6: 3/8 at ♪ = 240, × 2 → 3/4 at ♩ = 240.
+        // 3/8 at ♪ = 240, × 2 → 3/4 at ♩ = 240.
         #expect(tmap.first?.tempo == Tempo(240))
         #expect(abs(after.wallTime(at: beat(3, 4)).doubleValue - before.wallTime(at: beat(3, 8)).doubleValue) < 0.000002)
         #expect(abs(after.wallTime(at: beat(3, 2)).doubleValue - before.wallTime(at: beat(3, 4)).doubleValue) < 0.000002)

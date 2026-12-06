@@ -245,6 +245,57 @@ extension TempoMapTests {
     }
 
     @Test
+    func merge_intoEmpty() {
+        var tmap = TempoMap(defaultTempo: Tempo(100))
+        var other = TempoMap()
+
+        other.insert(beatTime: BeatTime(2), tempo: Tempo(90), extras: extras())
+
+        tmap.merge(with: other)
+
+        #expect(Array(tmap) == Array(other))
+        #expect(tmap.hasExtras)
+    }
+
+    @Test
+    func merge_intoEmpty_keepsDefaultTempo() {
+        var tmap = TempoMap(defaultTempo: Tempo(100))
+        var other = TempoMap(defaultTempo: Tempo(80))
+
+        other.insert(beatTime: BeatTime(2), tempo: Tempo(90))
+
+        tmap.merge(with: other)
+
+        #expect(tmap.defaultTempo == Tempo(100))
+    }
+
+    @Test
+    func merge_keepsDefaultTempo() {
+        var tmap = TempoMap(defaultTempo: Tempo(100))
+        var other = TempoMap(defaultTempo: Tempo(80))
+
+        tmap.insert(beatTime: BeatTime(1), tempo: Tempo(120))
+        other.insert(beatTime: BeatTime(2), tempo: Tempo(90))
+
+        tmap.merge(with: other)
+
+        #expect(tmap.defaultTempo == Tempo(100))
+    }
+
+    @Test
+    func merge_withEmpty() {
+        var tmap = TempoMap()
+
+        tmap.insert(beatTime: BeatTime(1), tempo: Tempo(120))
+
+        let original = tmap
+
+        tmap.merge(with: TempoMap())
+
+        #expect(tmap == original)
+    }
+
+    @Test
     func move_found() throws {
         let t120 = Tempo(120)
         var tmap = TempoMap()
@@ -392,8 +443,8 @@ extension TempoMapTests {
         tmap.insert(beatTime: BeatTime(0), tempo: Tempo(60))
         tmap.insert(beatTime: BeatTime(1), tempo: Tempo(75))
 
-        // METER_TABLE.md 1.10: halfway, the speed is 15 + (75/4 − 15)·1/4 = 255/16 whole notes
-        // per minute — ♩ = 63¾, kept exact (the old subscript rounded it to 64).
+        // Halfway, the speed is 15 + (75/4 − 15)·1/4 = 255/16 whole notes per minute — ♩ = 63¾,
+        // kept exact (the old subscript rounded it to 64).
         let tempo = tmap[beat(1, 2)]
 
         #expect(tempo.numberValue == frac(255, 16))

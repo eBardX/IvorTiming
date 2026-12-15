@@ -12,6 +12,13 @@ struct WallDurationArithmeticTests {
 
 extension WallDurationArithmeticTests {
     @Test
+    func adding_overflow_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = WallDuration(UInt.max) + WallDuration(1)
+        }
+    }
+
+    @Test
     func addingInPlace() {
         var dur = WallDuration(1)
 
@@ -41,6 +48,13 @@ extension WallDurationArithmeticTests {
         dur *= Number(3)
 
         #expect(dur == WallDuration(6))
+    }
+
+    @Test
+    func subtracting_pastZero_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = WallDuration(1) - WallDuration(2)
+        }
     }
 
     @Test

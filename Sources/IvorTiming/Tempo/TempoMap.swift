@@ -26,7 +26,7 @@ public struct TempoMap {
 
     /// A Boolean value indicating whether any entry in this tempo map carries
     /// extra data.
-    public private(set) var hasExtras: Bool
+    public internal(set) var hasExtras: Bool
 
     // MARK: Internal Instance Properties
 

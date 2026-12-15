@@ -25,9 +25,27 @@ extension WallDurationFormatStyleTests {
     }
 
     @Test
+    func hashable() {
+        let english = WallDuration.FormatStyle(locale: Locale(identifier: "en_US"))
+        let french = WallDuration.FormatStyle(locale: Locale(identifier: "fr_FR"))
+
+        #expect(Set([english, english, french]).count == 2)
+    }
+
+    @Test
     func locale() {
         let style = WallDuration.FormatStyle(locale: Locale(identifier: "en_US"))
 
         #expect(style.locale.identifier == "en_US")
+    }
+
+    @Test
+    func sendable() {
+        //
+        // The conformance is checked when this compiles:
+        //
+        let style: any Sendable = WallDuration.FormatStyle()
+
+        #expect(style is WallDuration.FormatStyle)
     }
 }

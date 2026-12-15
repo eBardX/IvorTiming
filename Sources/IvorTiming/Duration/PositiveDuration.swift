@@ -47,7 +47,7 @@ extension PositiveDuration {
     /// Returns this duration multiplied by a factor, or `nil` if the result is zero or can’t be
     /// computed.
     ///
-    /// - Parameter factor: The factor, such as `2` for an augmentation.
+    /// - Parameter factor:  The factor, such as `2` for an augmentation.
     ///
     /// - Returns:  The scaled duration, or `nil`.
     public func scaled(by factor: Number) -> Self? {

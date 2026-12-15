@@ -25,9 +25,27 @@ extension BeatTimeFormatStyleTests {
     }
 
     @Test
+    func hashable() {
+        let english = BeatTime.FormatStyle(locale: Locale(identifier: "en_US"))
+        let french = BeatTime.FormatStyle(locale: Locale(identifier: "fr_FR"))
+
+        #expect(Set([english, english, french]).count == 2)
+    }
+
+    @Test
     func locale() {
         let style = BeatTime.FormatStyle(locale: Locale(identifier: "en_US"))
 
         #expect(style.locale.identifier == "en_US")
+    }
+
+    @Test
+    func sendable() {
+        //
+        // The conformance is checked when this compiles:
+        //
+        let style: any Sendable = BeatTime.FormatStyle()
+
+        #expect(style is BeatTime.FormatStyle)
     }
 }

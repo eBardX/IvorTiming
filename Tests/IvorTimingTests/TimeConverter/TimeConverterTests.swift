@@ -73,6 +73,21 @@ extension TimeConverterTests {
     }
 
     @Test
+    func init_snapshotsTempoMap() {
+        var tmap = TempoMap()
+
+        tmap.insert(beatTime: 0, tempo: Tempo(60))
+
+        let converter = TimeConverter(tempoMap: tmap)
+        let before = converter.wallTime(at: 1)
+
+        tmap.insert(beatTime: 0, tempo: Tempo(120))
+
+        #expect(converter.wallTime(at: 1) == before)
+        #expect(TimeConverter(tempoMap: tmap).wallTime(at: 1) != before)
+    }
+
+    @Test
     func roundTrip() {
         let tconv    = TimeConverter(tempoMap: TempoMap())
         let beatTime = beat(3, 4)

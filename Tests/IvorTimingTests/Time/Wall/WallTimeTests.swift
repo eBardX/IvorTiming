@@ -176,6 +176,7 @@ extension WallTimeTests {
     @Test
     func moved_forward() {
         #expect(WallTime(1).moved(by: DirectedDuration(duration: WallDuration(2), direction: .forward)) == WallTime(3))
+        #expect(WallTime(UInt.max).moved(by: DirectedDuration(duration: WallDuration(1), direction: .forward)) == nil)
     }
 
     @Test

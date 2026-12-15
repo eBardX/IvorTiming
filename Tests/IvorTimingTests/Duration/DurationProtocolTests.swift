@@ -20,6 +20,13 @@ extension DurationProtocolTests {
     }
 
     @Test
+    func formatted_otherType() {
+        let duration: any DurationProtocol = TickDuration(ticks: 3)
+
+        #expect(String(duration.formatted().characters) == "3 ticks")
+    }
+
+    @Test
     func formatted_wallDuration() {
         let duration: any DurationProtocol = WallDuration(4)
 
@@ -31,6 +38,13 @@ extension DurationProtocolTests {
         let duration: any DurationProtocol = BeatDuration(4)
 
         #expect(duration.plain == "4")
+    }
+
+    @Test
+    func plain_otherType() {
+        let duration: any DurationProtocol = TickDuration(ticks: 3)
+
+        #expect(duration.plain == "3 ticks")
     }
 
     @Test

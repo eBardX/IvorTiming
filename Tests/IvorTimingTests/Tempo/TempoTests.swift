@@ -111,6 +111,17 @@ extension TempoTests {
     }
 
     @Test
+    func init_uint_invalid_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = Tempo(0)
+        }
+
+        await #expect(processExitsWith: .failure) {
+            _ = Tempo(60, unit: .zero)
+        }
+    }
+
+    @Test
     func numberValue() {
         #expect(Tempo(60).numberValue == 15)
         #expect(Tempo(120).numberValue == 30)
@@ -204,6 +215,13 @@ extension TempoTests {
     }
 
     @Test
+    func restated_zeroUnit_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = Tempo(60).restated(in: .zero)
+        }
+    }
+
+    @Test
     func scaled() {
         #expect(Tempo(240, unit: dur(1, 8)).scaled(unitBy: 2) == Tempo(240))
         #expect(dottedQuarter(90).scaled(unitBy: frac(1, 3)) == Tempo(90, unit: dur(1, 8)))
@@ -214,5 +232,11 @@ extension TempoTests {
     func scaled_invalid() {
         #expect(Tempo(60).scaled(unitBy: 0) == nil)
         #expect(Tempo(60).scaled(unitBy: -2) == nil)
+    }
+
+    @Test
+    func scaled_notRational() {
+        #expect(Tempo(60).scaled(unitBy: .nan) == nil)
+        #expect(Tempo(60).scaled(unitBy: .positiveInfinity) == nil)
     }
 }

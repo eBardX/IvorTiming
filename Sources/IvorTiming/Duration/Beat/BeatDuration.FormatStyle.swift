@@ -53,6 +53,11 @@ extension BeatDuration.FormatStyle: FormatStyle {
     }
 }
 
+// MARK: - Sendable
+
+extension BeatDuration.FormatStyle: Sendable {
+}
+
 // MARK: -
 
 extension BeatDuration {

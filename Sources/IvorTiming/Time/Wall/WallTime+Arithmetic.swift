@@ -37,7 +37,9 @@ extension WallTime {
     /// - Parameter time:  The wall time to advance.
     /// - Parameter dur:   The wall duration to add.
     ///
-    /// - Returns:  The wall time `dur` seconds after `time`.
+    /// - Returns:  The wall time `dur` after `time`.
+    ///
+    /// - Precondition: The sum must be representable.
     public static func + (time: Self,
                           dur: WallDuration) -> Self {
         WallTime(time.uintValue + dur.uintValue)
@@ -47,6 +49,8 @@ extension WallTime {
     ///
     /// - Parameter time:  The wall time to update.
     /// - Parameter dur:   The wall duration to add.
+    ///
+    /// - Precondition: The sum must be representable.
     public static func += (time: inout Self,
                            dur: WallDuration) {
         time = time + dur
@@ -57,7 +61,7 @@ extension WallTime {
     /// - Parameter time:  The wall time to retreat.
     /// - Parameter dur:   The wall duration to subtract.
     ///
-    /// - Returns:  The wall time `dur` seconds before `time`.
+    /// - Returns:  The wall time `dur` before `time`.
     ///
     /// - Precondition: `dur` must not exceed `time`.
     public static func - (time: Self,

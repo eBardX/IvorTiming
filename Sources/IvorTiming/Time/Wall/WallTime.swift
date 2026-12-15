@@ -200,7 +200,9 @@ extension WallTime: TimeProtocol {
             return Self(uintValue: uintValue - directedDuration.duration.uintValue)
 
         case .forward:
-            return Self(uintValue: uintValue + directedDuration.duration.uintValue)
+            let (result, overflow) = uintValue.addingReportingOverflow(directedDuration.duration.uintValue)
+
+            return overflow ? nil : Self(uintValue: result)
 
         case .same:
             return self

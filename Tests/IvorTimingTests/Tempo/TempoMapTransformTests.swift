@@ -1,5 +1,7 @@
 // © 2025–2026 John Gary Pusey (see LICENSE.md)
 
+// swiftlint:disable file_length
+
 @testable import IvorTiming
 import Testing
 import XestiNumbers
@@ -124,6 +126,18 @@ extension TempoMapTransformTests {
     }
 
     @Test
+    func augment_overflowThrows() {
+        let beatTime = BeatTime(Number(1e10))
+        var map = TempoMap()
+
+        map.insert(beatTime: beatTime, tempo: .default)
+
+        #expect(throws: TempoMap.Error.augmentFailure(beatTime)) {
+            try map.augment(by: Number(1e300), anchor: 0)
+        }
+    }
+
+    @Test
     func augment_scalesBeatTimes() throws {
         var map = TempoMap()
         let t120 = Tempo(120)
@@ -161,6 +175,15 @@ extension TempoMapTransformTests {
     }
 
     @Test
+    func diminish_emptyMapIsNoOp() throws {
+        var map = TempoMap()
+
+        try map.diminish(by: Number(2))
+
+        #expect(map.isEmpty)
+    }
+
+    @Test
     func diminish_entryIDsRestrictsAffectedEntries() throws {
         var map = TempoMap()
 
@@ -187,6 +210,17 @@ extension TempoMapTransformTests {
         try map.diminish(by: Number(1))
 
         #expect(map == original)
+    }
+
+    @Test
+    func diminish_invalidAnchorThrows() {
+        var map = TempoMap()
+
+        map.insert(beatTime: 2, tempo: .default)
+
+        #expect(throws: TempoMap.Error.invalidAnchor) {
+            try map.diminish(by: Number(2), anchor: 3)
+        }
     }
 
     @Test
@@ -244,6 +278,16 @@ extension TempoMapTransformTests {
         #expect(throws: TempoMap.Error.moveFailure(1)) {
             try map.move(by: directedDuration)
         }
+    }
+
+    @Test
+    func move_emptyMapIsNoOp() throws {
+        var map = TempoMap()
+
+        try map.move(by: DirectedDuration(duration: BeatDuration(1),
+                                          direction: .forward))
+
+        #expect(map.isEmpty)
     }
 
     @Test
@@ -354,6 +398,221 @@ extension TempoMapTransformTests {
         }
 
         #expect(beatTimes.sorted() == [0, 4])
+    }
+
+    @Test
+    func replaceEntries_cutsRampsAtTheEnds() {
+        var map = TempoMap()
+        var other = TempoMap()
+
+        map.insert(beatTime: 0, tempo: Tempo(60))
+        map.insert(beatTime: 8, tempo: Tempo(120))
+        other.insert(beatTime: 0, tempo: Tempo(100))
+        other.insert(beatTime: 8, tempo: Tempo(200))
+
+        let original = map
+
+        map.replaceEntries(within: 2..<4, with: other)
+
+        //
+        // The first part of each cut ramp keeps its shape; what's left of it keeps its ends.
+        //
+        #expect(map[1] == original[1])
+        #expect(map.filter { $0.beatTime == 2 }.map(\.tempo) == [original[2], other[2]])
+        #expect(map.filter { $0.beatTime == 4 }.map(\.tempo) == [other[4], original[4]])
+        #expect(map[8] == Tempo(120))
+        #expect(map.count == 6)
+    }
+
+    @Test
+    func replaceEntries_emptyMapGoesBackToItsDefault() {
+        var map = TempoMap(defaultTempo: Tempo(72))
+        var other = TempoMap()
+
+        other.insert(beatTime: 0, tempo: Tempo(120))
+
+        map.replaceEntries(within: 4..<8, with: other)
+
+        #expect(map.map(\.beatTime) == [4, 4, 8, 8])
+        #expect(map.map(\.tempo) == [Tempo(72), Tempo(120), Tempo(120), Tempo(72)])
+        #expect(map[2] == Tempo(72))
+        #expect(map[6] == Tempo(120))
+        #expect(map[20] == Tempo(72))
+    }
+
+    @Test
+    func replaceEntries_emptyOtherGivesItsDefault() {
+        var map = TempoMap()
+
+        map.insert(beatTime: 0, tempo: Tempo(120))
+
+        map.replaceEntries(within: 4..<8, with: TempoMap(defaultTempo: Tempo(90)))
+
+        #expect(map[3] == Tempo(120))
+        #expect(map[4] == Tempo(90))
+        #expect(map[7] == Tempo(90))
+        #expect(map[8] == Tempo(120))
+    }
+
+    @Test
+    func replaceEntries_emptyRangeIsNoOp() {
+        var map = TempoMap()
+        var other = TempoMap()
+
+        map.insert(beatTime: 4, tempo: Tempo(60))
+        other.insert(beatTime: 4, tempo: Tempo(120))
+
+        let original = map
+
+        map.replaceEntries(within: 4..<4, with: other)
+
+        #expect(map == original)
+    }
+
+    @Test
+    func replaceEntries_fromAnotherTime() {
+        //
+        // 8 to 12 of `other`, with a ramp under way at 8, lands earlier, at 1 to 5.
+        //
+        var map = TempoMap()
+        var other = TempoMap()
+
+        map.insert(beatTime: 0, tempo: Tempo(60))
+        other.insert(beatTime: 6, tempo: Tempo(100))
+        other.insert(beatTime: 10, tempo: Tempo(140))
+
+        map.replaceEntries(within: 1..<5, with: other, from: 8)
+
+        #expect(map.map(\.beatTime) == [0, 1, 1, 3, 5, 5])
+        #expect(map.map(\.tempo) == [Tempo(60), Tempo(60), Tempo(110), Tempo(140), Tempo(140), Tempo(60)])
+    }
+
+    @Test
+    func replaceEntries_fromZeroAddsNothingBefore() {
+        var map = TempoMap()
+        var other = TempoMap()
+
+        map.insert(beatTime: 0, tempo: Tempo(60))
+        other.insert(beatTime: 0, tempo: Tempo(120))
+
+        map.replaceEntries(within: 0..<4, with: other)
+
+        #expect(map.map(\.beatTime) == [0, 4, 4])
+        #expect(map.map(\.tempo) == [Tempo(120), Tempo(120), Tempo(60)])
+    }
+
+    @Test
+    func replaceEntries_fromZeroAlwaysStatesTheOpeningTempo() {
+        var map = TempoMap()
+        var other = TempoMap()
+        var same = TempoMap()
+
+        other.insert(beatTime: 0, tempo: Tempo(120))
+        same.insert(beatTime: 8, tempo: Tempo(120))
+
+        let original = same
+
+        map.replaceEntries(within: 0..<4, with: other, from: 2)
+        same.replaceEntries(within: 0..<4, with: other, from: 2)
+
+        #expect(map.map(\.beatTime) == [0, 4, 4])
+        #expect(map.map(\.tempo) == [Tempo(120), Tempo(120), Tempo(60)])
+        #expect(same == original)
+    }
+
+    @Test
+    func replaceEntries_keepsEntriesOutsideAndRenewsThoseInside() {
+        let extras = Extras(elements: [Extra(name: "tag")])
+        var map = TempoMap()
+        var other = TempoMap()
+
+        let beforeID = map.insert(beatTime: 0, tempo: Tempo(60), extras: extras).entryID
+
+        map.insert(beatTime: 5, tempo: Tempo(66), extras: extras)
+
+        let atEndID = map.insert(beatTime: 8, tempo: Tempo(72), extras: extras).entryID
+        let otherID = other.insert(beatTime: 6, tempo: Tempo(120), extras: extras).entryID
+
+        map.replaceEntries(within: 4..<8, with: other)
+
+        let marked = map.filter { $0.extras != nil }
+
+        #expect(map.hasExtras)
+        #expect(marked.map(\.beatTime) == [0, 6, 8])
+        #expect(marked[0].entryID == beforeID)
+        #expect(marked[1].entryID != otherID)
+        #expect(marked[1].extras == extras)
+        #expect(marked[2].entryID == atEndID)
+        #expect(map[8] == Tempo(72))
+    }
+
+    @Test
+    func replaceEntries_removingTheOnlyExtrasClearsHasExtras() {
+        var map = TempoMap()
+
+        map.insert(beatTime: 5, tempo: Tempo(66), extras: Extras(elements: [Extra(name: "tag")]))
+        map.replaceEntries(within: 4..<8, with: TempoMap())
+
+        #expect(!map.hasExtras)
+    }
+
+    @Test
+    func replaceEntries_sameMapAndTimeKeepsRampsWhole() {
+        var map = TempoMap()
+
+        map.insert(beatTime: 0, tempo: Tempo(60))
+        map.insert(beatTime: 8, tempo: Tempo(120))
+
+        let original = map
+
+        map.replaceEntries(within: 2..<4, with: original)
+
+        #expect(map == original)
+
+        map.replaceEntries(within: 2..<4, with: original, from: 3)
+
+        #expect(map != original)
+    }
+
+    @Test
+    func replaceEntries_sameTempoAddsNothing() {
+        var empty = TempoMap()
+        var map = TempoMap()
+
+        map.insert(beatTime: 0, tempo: Tempo(96))
+
+        let original = map
+
+        //
+        // Starting from another time gets past the check for an equal map at the same time:
+        //
+        map.replaceEntries(within: 4..<8, with: original, from: 1)
+        empty.replaceEntries(within: 4..<8, with: TempoMap(), from: 1)
+
+        #expect(map == original)
+        #expect(empty.isEmpty)
+    }
+
+    @Test
+    func replaceEntries_stepsAtTheEnds() {
+        //
+        // A step in `other` at its start enters with its second tempo, and one at its end is left
+        // with its first. A step in the map works the other way around.
+        //
+        var map = TempoMap()
+        var other = TempoMap()
+
+        for (beatTime, first, second) in [(4, 50, 55), (8, 60, 65)] as [(BeatTime, UInt, UInt)] {
+            map.insert(beatTime: beatTime, tempo: Tempo(first))
+            map.insert(beatTime: beatTime, tempo: Tempo(second))
+            other.insert(beatTime: beatTime, tempo: Tempo(first + 100))
+            other.insert(beatTime: beatTime, tempo: Tempo(second + 100))
+        }
+
+        map.replaceEntries(within: 4..<8, with: other)
+
+        #expect(map.filter { $0.beatTime == 4 }.map(\.tempo) == [Tempo(50), Tempo(155)])
+        #expect(map.filter { $0.beatTime == 8 }.map(\.tempo) == [Tempo(160), Tempo(60), Tempo(65)])
     }
 
     @Test
@@ -671,6 +930,15 @@ extension TempoMapTransformTests {
     }
 
     @Test
+    func scaleUnits_invalidFactor_traps() async {
+        await #expect(processExitsWith: .failure) {
+            var map = TempoMap()
+
+            map.scaleUnits(by: 0, from: 0)
+        }
+    }
+
+    @Test
     func scaleUnits_keepsSoundAfterAugment() throws {
         var tmap = TempoMap()
 
@@ -690,3 +958,5 @@ extension TempoMapTransformTests {
         #expect(abs(after.wallTime(at: beat(3, 2)).doubleValue - before.wallTime(at: beat(3, 4)).doubleValue) < 0.000002)
     }
 }
+
+// swiftlint:enable file_length

@@ -114,7 +114,10 @@ extension BeatDuration: DurationProtocol {
     /// - Returns:  The quotient, or `nil` if the result is not a valid beat
     ///             duration.
     public func divided(by factor: Number) -> Self? {
-        Self(numberValue: numberValue / factor)
+        guard !factor.isZero
+        else { return nil }
+
+        return Self(numberValue: numberValue / factor)
     }
 
     /// Returns this beat duration multiplied by a factor.

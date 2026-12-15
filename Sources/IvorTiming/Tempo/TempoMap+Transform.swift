@@ -162,6 +162,108 @@ extension TempoMap {
         entries.sort()
     }
 
+    /// Replaces this tempo map’s entries within a beat-time range with another map’s, so that the
+    /// range has the other map’s tempos and everything outside it keeps its own.
+    ///
+    /// The range takes the tempos `other` has over a stretch of the same length that begins at
+    /// `start`, including any in effect there from an earlier entry or from its
+    /// ``defaultTempo``. Entries of `other` within that stretch keep their extras, and get new
+    /// identities. Entries of this map outside the range, including at its end, keep their
+    /// identities and extras.
+    ///
+    /// So that no ramp crosses into or out of the range, an entry holding the tempo being left is
+    /// added at each end of the range, just before the one holding the tempo being entered, and
+    /// the speed steps there. Added entries carry no extras, and any that would change nothing
+    /// are left out. Nothing is added before an entry at zero, where there’s no earlier tempo.
+    /// A range from zero that changes anything always has an entry there, so that the opening
+    /// tempo is stated and not only implied by the next entry.
+    ///
+    /// A ramp cut short keeps the exact shape of its first part. The rest of a ramp already under
+    /// way, in `other` at `start` or in this map at the end of the range, becomes a fresh ease-in
+    /// from the speed there to the ramp’s end, which is close to the original but not identical.
+    ///
+    /// Replacing tempos with the same ones, from an equal map at the same time, changes nothing.
+    ///
+    /// - Parameter range:  The beat times whose tempos are replaced. An empty range changes
+    ///                     nothing.
+    /// - Parameter other:  The tempo map whose tempos take their place.
+    /// - Parameter start:  The beat time in `other` that lands on the start of `range`. `nil`
+    ///                     resolves to the start of `range` itself.
+    public mutating func replaceEntries(within range: Range<BeatTime>,
+                                        with other: Self,
+                                        from start: BeatTime? = nil) {
+        let lower = range.lowerBound
+        let upper = range.upperBound
+        let otherLower = start ?? lower
+
+        guard !range.isEmpty,
+              otherLower != lower || other != self
+        else { return }
+
+        let otherUpper = otherLower + (upper - lower)
+
+        var added: [EntryID] = []
+        var newEntries = entries.filter { $0.beatTime < lower }
+
+        func add(_ tempo: Tempo,
+                 at beatTime: BeatTime) {
+            let entry = StoredEntry(beatTime: beatTime,
+                                    tempo: tempo,
+                                    extras: nil)
+
+            added.append(entry.entryID)
+            newEntries.append(entry)
+        }
+
+        if lower != .zero {
+            add(_arrivingTempo(at: lower), at: lower)
+        }
+
+        //
+        // Of several entries of `other` at its start, only the last is in effect from there on.
+        //
+        if let entry = other.entries.last(where: { $0.beatTime == otherLower }) {
+            newEntries.append(StoredEntry(beatTime: lower,
+                                          tempo: entry.tempo,
+                                          extras: entry.extras))
+        } else {
+            add(other[otherLower], at: lower)
+        }
+
+        for entry in other.entries where entry.beatTime > otherLower && entry.beatTime < otherUpper {
+            newEntries.append(StoredEntry(beatTime: lower + (entry.beatTime - otherLower),
+                                          tempo: entry.tempo,
+                                          extras: entry.extras))
+        }
+
+        add(other._arrivingTempo(at: otherUpper), at: upper)
+
+        if !entries.contains(where: { $0.beatTime == upper }) {
+            add(self[upper], at: upper)
+        }
+
+        newEntries += entries.filter { $0.beatTime >= upper }
+
+        for entryID in added {
+            if let index = newEntries.firstIndex(where: { $0.entryID == entryID }),
+               _isRedundant(index, in: newEntries) {
+                newEntries.remove(at: index)
+            }
+        }
+
+        if lower == .zero,
+           newEntries != entries,
+           newEntries.first?.beatTime != .zero {
+            newEntries.insert(StoredEntry(beatTime: .zero,
+                                          tempo: other[otherLower],
+                                          extras: nil),
+                              at: 0)
+        }
+
+        entries = newEntries
+        hasExtras = Self.hasExtras(in: newEntries)
+    }
+
     /// Reverses the order of entries within a beat-time range.
     ///
     /// Each entry’s beat time is mirrored within the range, and entries that share a beat time
@@ -282,6 +384,48 @@ extension TempoMap {
     }
 
     // MARK: Private Instance Methods
+
+    //
+    // The tempo the music reaches at `beatTime`: the end of any ramp that runs into it, which is
+    // the first of several entries there, where the subscript gives the last.
+    //
+    private func _arrivingTempo(at beatTime: BeatTime) -> Tempo {
+        entries.first { $0.beatTime == beatTime }?.tempo ?? self[beatTime]
+    }
+
+    //
+    // Whether `entries`, as this map's, would give the same tempos everywhere without the one at
+    // `index`: it repeats a neighbor at the same beat time, or the tempo is flat on both sides of
+    // it. Before the first entry the tempo is the first entry's, and after the last it's the
+    // last's.
+    //
+    private func _isRedundant(_ index: Int,
+                              in entries: [StoredEntry]) -> Bool {
+        let entry = entries[index]
+        let previous = index > 0 ? entries[index - 1] : nil
+        let next = index + 1 < entries.count ? entries[index + 1] : nil
+        let matchesPrevious = previous?.tempo == entry.tempo
+        let matchesNext = next?.tempo == entry.tempo
+
+        if matchesPrevious && previous?.beatTime == entry.beatTime
+           || matchesNext && next?.beatTime == entry.beatTime {
+            return true
+        }
+
+        switch (previous, next) {
+        case (nil, nil):
+            return entry.tempo == defaultTempo
+
+        case (nil, _):
+            return matchesNext
+
+        case (_, nil):
+            return matchesPrevious
+
+        default:
+            return matchesPrevious && matchesNext
+        }
+    }
 
     //
     // `nil` resolves to `containing` (the selected entries’ own range) — safe by construction,

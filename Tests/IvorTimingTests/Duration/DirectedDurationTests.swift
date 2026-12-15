@@ -55,6 +55,17 @@ extension DirectedDurationTests {
     }
 
     @Test
+    func init_inconsistentDirection_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = DirectedDuration(duration: BeatDuration(1), direction: .same)
+        }
+
+        await #expect(processExitsWith: .failure) {
+            _ = DirectedDuration(duration: BeatDuration.zero, direction: .forward)
+        }
+    }
+
+    @Test
     func init_zero() {
         let d = DirectedDuration(duration: BeatDuration.zero, direction: .same)
 

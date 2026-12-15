@@ -38,6 +38,8 @@ extension WallDuration {
     /// - Parameter dur2:   The second wall duration.
     ///
     /// - Returns:  The sum of `dur1` and `dur2`.
+    ///
+    /// - Precondition: The sum must be representable.
     public static func + (dur1: Self,
                           dur2: Self) -> Self {
         WallDuration(dur1.uintValue + dur2.uintValue)
@@ -47,6 +49,8 @@ extension WallDuration {
     ///
     /// - Parameter dur1:   The wall duration to update.
     /// - Parameter dur2:   The wall duration to add.
+    ///
+    /// - Precondition: The sum must be representable.
     public static func += (dur1: inout Self,
                            dur2: Self) {
         dur1 = dur1 + dur2

@@ -25,9 +25,27 @@ extension WallTimeFormatStyleTests {
     }
 
     @Test
+    func hashable() {
+        let english = WallTime.FormatStyle(locale: Locale(identifier: "en_US"))
+        let french = WallTime.FormatStyle(locale: Locale(identifier: "fr_FR"))
+
+        #expect(Set([english, english, french]).count == 2)
+    }
+
+    @Test
     func locale() {
         let style = WallTime.FormatStyle(locale: Locale(identifier: "en_US"))
 
         #expect(style.locale.identifier == "en_US")
+    }
+
+    @Test
+    func sendable() {
+        //
+        // The conformance is checked when this compiles:
+        //
+        let style: any Sendable = WallTime.FormatStyle()
+
+        #expect(style is WallTime.FormatStyle)
     }
 }

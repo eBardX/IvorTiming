@@ -88,6 +88,26 @@ extension BeatQuantizerTests {
     }
 
     @Test
+    func quantize_multipleFactors_snapsOnlyToFactorGrids() throws {
+        let q = try BeatQuantizer(factors: [16, 12])
+
+        // Each input is on the common 1/48 grid, but only 1/16 and 1/12 are on a factor’s grid:
+        #expect(q.quantize("1/48") == "0")
+        #expect(q.quantize("1/24") == "1/16")
+        #expect(q.quantize("1/16") == "1/16")
+        #expect(q.quantize("1/12") == "1/12")
+    }
+
+    @Test
+    func quantize_multipleFactors_tie() throws {
+        let q23 = try BeatQuantizer(factors: [2, 3])
+        let q32 = try BeatQuantizer(factors: [3, 2])
+
+        #expect(q23.quantize("5/12") == "1/2")
+        #expect(q32.quantize("5/12") == "1/2")
+    }
+
+    @Test
     func quantize_subdivision() throws {
         let q = try BeatQuantizer(factors: [2])
 

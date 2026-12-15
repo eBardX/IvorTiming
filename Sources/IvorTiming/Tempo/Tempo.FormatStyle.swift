@@ -57,6 +57,11 @@ extension Tempo.FormatStyle: FormatStyle {
     }
 }
 
+// MARK: - Sendable
+
+extension Tempo.FormatStyle: Sendable {
+}
+
 // MARK: -
 
 extension Tempo {

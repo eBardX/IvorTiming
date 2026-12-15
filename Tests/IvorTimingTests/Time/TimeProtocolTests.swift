@@ -20,6 +20,13 @@ extension TimeProtocolTests {
     }
 
     @Test
+    func formatted_otherType() {
+        let time: any TimeProtocol = TickTime(ticks: 3)
+
+        #expect(String(time.formatted().characters) == "tick 3")
+    }
+
+    @Test
     func formatted_wallTime() {
         let time: any TimeProtocol = WallTime(4)
 
@@ -31,6 +38,13 @@ extension TimeProtocolTests {
         let time: any TimeProtocol = BeatTime(4)
 
         #expect(time.plain == "4")
+    }
+
+    @Test
+    func plain_otherType() {
+        let time: any TimeProtocol = TickTime(ticks: 3)
+
+        #expect(time.plain == "tick 3")
     }
 
     @Test

@@ -53,6 +53,11 @@ extension WallTime.FormatStyle: FormatStyle {
     }
 }
 
+// MARK: - Sendable
+
+extension WallTime.FormatStyle: Sendable {
+}
+
 // MARK: -
 
 extension WallTime {

@@ -100,10 +100,30 @@ extension TempoMapInternalTests {
     }
 
     @Test
+    func insertionIndex_afterEqualBeatTimes() {
+        var tmap = TempoMap()
+
+        tmap.insert(beatTime: BeatTime(1), tempo: Tempo(60))
+        tmap.insert(beatTime: BeatTime(1), tempo: Tempo(120))
+        tmap.insert(beatTime: BeatTime(3), tempo: Tempo(90))
+
+        #expect(tmap.insertionIndex(for: BeatTime(1)) == 2)
+    }
+
+    @Test
     func insertionIndex_empty() {
         let tmap = TempoMap()
 
         #expect(tmap.insertionIndex(for: BeatTime(1)) == 0)
+    }
+
+    @Test
+    func insertionIndex_end() {
+        var tmap = TempoMap()
+
+        tmap.insert(beatTime: BeatTime(1), tempo: Tempo(120))
+
+        #expect(tmap.insertionIndex(for: BeatTime(2)) == 1)
     }
 
     @Test

@@ -165,6 +165,8 @@ pass:
   range.
 - ``TempoMap/quantize(using:entryIDs:)`` snaps entry beat times to a
   quantizer’s grid.
+- ``TempoMap/replaceEntries(within:with:from:)`` gives a range the tempos of
+  another map, and steps back to the map’s own at its end.
 
 ```swift
 try tempoMap.augment(by: 2)             // entries now at whole notes 0 and 4

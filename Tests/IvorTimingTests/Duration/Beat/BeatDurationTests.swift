@@ -36,6 +36,13 @@ extension BeatDurationTests {
     @Test
     func divided() {
         #expect(BeatDuration(4).divided(by: 2) == BeatDuration(2))
+        #expect(BeatDuration(4).divided(by: 0) == nil)
+        #expect(BeatDuration(4).divided(by: Number(0.0)) == nil)
+    }
+
+    @Test
+    func divided_negativeFactor_returnsNil() {
+        #expect(BeatDuration(4).divided(by: -2) == nil)
     }
 
     @Test
@@ -64,6 +71,12 @@ extension BeatDurationTests {
     }
 
     @Test
+    func isValid_notRational() {
+        #expect(!BeatDuration.isValid(.nan))
+        #expect(!BeatDuration.isValid(.positiveInfinity))
+    }
+
+    @Test
     func isZero() {
         #expect(BeatDuration.zero.isZero)
         #expect(!BeatDuration(1).isZero)
@@ -75,9 +88,19 @@ extension BeatDurationTests {
     }
 
     @Test
+    func multiplied_negativeFactor_returnsNil() {
+        #expect(BeatDuration(2).multiplied(by: -3) == nil)
+    }
+
+    @Test
     func plain() {
         #expect(BeatDuration(4).plain == "4")
         #expect(BeatDuration(Number(3) / Number(4)).plain == "3/4")
+    }
+
+    @Test
+    func plain_negative_returnsNil() {
+        #expect(BeatDuration(plain: "-1") == nil)
     }
 
     @Test

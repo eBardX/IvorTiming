@@ -86,6 +86,12 @@ extension BeatTimeTests {
     }
 
     @Test
+    func isValid_notRational() {
+        #expect(!BeatTime.isValid(.nan))
+        #expect(!BeatTime.isValid(.positiveInfinity))
+    }
+
+    @Test
     func moved_backward() {
         #expect(BeatTime(3).moved(by: DirectedDuration(duration: BeatDuration(2), direction: .backward)) == BeatTime(1))
         #expect(BeatTime(0).moved(by: DirectedDuration(duration: BeatDuration(1), direction: .backward)) == nil)
@@ -105,6 +111,11 @@ extension BeatTimeTests {
     func plain() {
         #expect(BeatTime(4).plain == "4")
         #expect(BeatTime(Number(3) / Number(4)).plain == "0 3/4")
+    }
+
+    @Test
+    func plain_negative_returnsNil() {
+        #expect(BeatTime(plain: "-1") == nil)
     }
 
     @Test

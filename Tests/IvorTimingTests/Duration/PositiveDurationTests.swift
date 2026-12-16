@@ -36,6 +36,7 @@ extension PositiveDurationTests {
     func init_rejectsZero() {
         #expect(PositiveDuration(BeatDuration.zero) == nil)
         #expect(PositiveDuration(dur(1, 4))?.duration == dur(1, 4))
+        #expect(PositiveDuration.isValid(dur(1, 4)))
         #expect(!PositiveDuration.isValid(BeatDuration.zero))
     }
 
@@ -44,5 +45,10 @@ extension PositiveDurationTests {
         #expect(positiveBeats(1, 8).scaled(by: 2) == positiveBeats(1, 4))
         #expect(positiveBeats(1, 8).scaled(by: frac(1, 2)) == positiveBeats(1, 16))
         #expect(positiveBeats(1, 8).scaled(by: 0) == nil)
+    }
+
+    @Test
+    func scaled_negativeFactor_returnsNil() {
+        #expect(positiveBeats(1, 8).scaled(by: -2) == nil)
     }
 }

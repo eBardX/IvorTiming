@@ -50,6 +50,11 @@ internal func frac(_ numerator: Int,
            denominator: denominator)
 }
 
+internal func meter(_ plain: String) -> Meter {
+    // swiftlint:disable:next force_unwrapping
+    Meter(plain: plain)!
+}
+
 // A positive beat duration of `numerator / denominator` whole notes.
 internal func positiveBeats(_ numerator: Int,
                             _ denominator: Int = 1) -> PositiveDuration<BeatDuration> {

@@ -48,6 +48,31 @@ extension TimeConverterTests {
     }
 
     @Test
+    func beatTime_insideRamp() {
+        var rising = TempoMap()
+
+        rising.insert(beatTime: BeatTime(0), tempo: Tempo(60))
+        rising.insert(beatTime: BeatTime(1), tempo: Tempo(120))
+
+        // From 15 to 30 whole notes per minute over one whole note, the wall time at beat b is
+        // 4·atan(b) seconds, so the beat time at 2 seconds is tan(1/2).
+        let risingBeat = TimeConverter(tempoMap: rising).beatTime(at: WallTime(2_000_000))
+
+        #expect(abs(risingBeat.numberValue.doubleValue - 0.546302) < 0.00001)
+
+        var falling = TempoMap()
+
+        falling.insert(beatTime: BeatTime(0), tempo: Tempo(120))
+        falling.insert(beatTime: BeatTime(2), tempo: Tempo(60))
+
+        // From 30 to 15 over two whole notes, it’s 4√2·atanh(b / 2√2) seconds, so the beat time
+        // at 2 seconds is 2√2·tanh(1 / 2√2).
+        let fallingBeat = TimeConverter(tempoMap: falling).beatTime(at: WallTime(2_000_000))
+
+        #expect(abs(fallingBeat.numberValue.doubleValue - 0.960316) < 0.00001)
+    }
+
+    @Test
     func dottedQuarter67_isExactOverFiveMinutes() {
         // ♩. = 67 is 201/8 whole notes per minute, stored exactly, so five minutes is exactly
         // 1005/8 whole notes.
@@ -176,6 +201,25 @@ extension TimeConverterTests {
 
         #expect(tconv.wallTime(at: BeatTime(1)) == WallTime(4_000_000))
         #expect(tconv.wallTime(at: beat(1, 4)) == WallTime(1_000_000))
+    }
+
+    @Test
+    func wallTime_insideRamp() {
+        var rising = TempoMap()
+
+        rising.insert(beatTime: BeatTime(0), tempo: Tempo(60))
+        rising.insert(beatTime: BeatTime(1), tempo: Tempo(120))
+
+        // 4·atan(1/2) seconds; see `beatTime_insideRamp`.
+        #expect(abs(TimeConverter(tempoMap: rising).wallTime(at: beat(1, 2)).doubleValue - 1.854590) < 0.00001)
+
+        var falling = TempoMap()
+
+        falling.insert(beatTime: BeatTime(0), tempo: Tempo(120))
+        falling.insert(beatTime: BeatTime(2), tempo: Tempo(60))
+
+        // 4√2·atanh(1 / 2√2) seconds.
+        #expect(abs(TimeConverter(tempoMap: falling).wallTime(at: BeatTime(1)).doubleValue - 2.090202) < 0.00001)
     }
 
     @Test

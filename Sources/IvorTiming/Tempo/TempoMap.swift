@@ -112,16 +112,33 @@ extension TempoMap {
     ///
     /// This tempo map keeps its own ``defaultTempo``; the default tempo of `other` is ignored.
     ///
+    /// An entry of `other` that exactly duplicates one already present — same beat time, tempo, and
+    /// extras — is ignored, as in ``insert(beatTime:tempo:extras:)``. The others keep their
+    /// identities, except that one whose identity is already in use in this tempo map gets a new
+    /// one.
+    ///
     /// - Parameter other:  The tempo map whose entries are merged into this
     ///                     tempo map.
     public mutating func merge(with other: Self) {
         guard !other.entries.isEmpty
         else { return }
 
-        guard !entries.isEmpty
-        else { entries = other.entries; hasExtras = other.hasExtras; return }
+        var entryIDs = Set(entries.map(\.entryID))
 
-        entries.append(contentsOf: other.entries)
+        for entry in other.entries where !entries.contains(entry) {
+            //
+            // The maps can share identities if one began as a copy of the other, so an entry whose
+            // identity is already taken gets a fresh one:
+            //
+            let entryID = entryIDs.contains(entry.entryID) ? EntryID() : entry.entryID
+
+            entryIDs.insert(entryID)
+            entries.append(StoredEntry(entryID: entryID,
+                                       beatTime: entry.beatTime,
+                                       tempo: entry.tempo,
+                                       extras: entry.extras))
+        }
+
         entries.sort()
 
         hasExtras = hasExtras || other.hasExtras

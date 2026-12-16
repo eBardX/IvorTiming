@@ -1,5 +1,7 @@
 // © 2025–2026 John Gary Pusey (see LICENSE.md)
 
+// swiftlint:disable file_length
+
 import Foundation
 @testable import IvorTiming
 import Testing
@@ -166,6 +168,21 @@ extension TempoMapTests {
     }
 
     @Test
+    func hasExtras_updatedOnUpdate() {
+        var tmap = TempoMap()
+
+        let inserted = tmap.insert(beatTime: BeatTime(1), tempo: Tempo(120))
+
+        tmap.update(entryID: inserted.entryID, tempo: Tempo(120), extras: extras())
+
+        #expect(tmap.hasExtras)
+
+        tmap.update(entryID: inserted.entryID, tempo: Tempo(120))
+
+        #expect(!tmap.hasExtras)
+    }
+
+    @Test
     func insert_duplicate() {
         let t120 = Tempo(120)
         var tmap = TempoMap()
@@ -190,6 +207,20 @@ extension TempoMapTests {
         #expect(first.inserted)
         #expect(second.inserted)
         #expect(second.entryID != first.entryID)
+    }
+
+    @Test
+    func insert_sameBeatTime_makesStep() {
+        var tmap = TempoMap()
+
+        tmap.insert(beatTime: BeatTime(0), tempo: Tempo(60))
+        tmap.insert(beatTime: BeatTime(1), tempo: Tempo(60))
+        tmap.insert(beatTime: BeatTime(1), tempo: Tempo(120))
+
+        // The tempo is flat right up to the step, and the last entry there takes effect at it.
+        #expect(tmap.map(\.tempo) == [Tempo(60), Tempo(60), Tempo(120)])
+        #expect(tmap[beat(99, 100)] == Tempo(60))
+        #expect(tmap[BeatTime(1)] == Tempo(120))
     }
 
     @Test
@@ -245,6 +276,44 @@ extension TempoMapTests {
     }
 
     @Test
+    func merge_collapsesDuplicates() throws {
+        var tmap = TempoMap()
+        var other = TempoMap()
+
+        let kept = tmap.insert(beatTime: BeatTime(1), tempo: Tempo(120))
+
+        other.insert(beatTime: BeatTime(1), tempo: Tempo(120))
+
+        let added = other.insert(beatTime: BeatTime(2), tempo: Tempo(90))
+
+        tmap.merge(with: other)
+
+        #expect(tmap.map(\.entryID) == [kept.entryID, added.entryID])
+        #expect(try codingRoundTrip(tmap) == tmap)
+
+        let merged = tmap
+
+        tmap.merge(with: merged)
+
+        #expect(Array(tmap) == Array(merged))
+    }
+
+    @Test
+    func merge_combinesExtras() {
+        var tmap = TempoMap()
+        var other = TempoMap()
+
+        tmap.insert(beatTime: BeatTime(2), tempo: Tempo(120))
+        other.insert(beatTime: BeatTime(1), tempo: Tempo(90), extras: extras())
+
+        tmap.merge(with: other)
+
+        #expect(tmap.hasExtras)
+        #expect(tmap.map(\.beatTime) == [1, 2])
+        #expect(tmap.map(\.extras) == [extras(), nil])
+    }
+
+    @Test
     func merge_intoEmpty() {
         var tmap = TempoMap(defaultTempo: Tempo(100))
         var other = TempoMap()
@@ -283,6 +352,21 @@ extension TempoMapTests {
     }
 
     @Test
+    func merge_renewsClashingIdentities() {
+        var tmap = TempoMap()
+
+        let original = tmap.insert(beatTime: BeatTime(1), tempo: Tempo(120))
+        var edited = tmap
+
+        edited.update(entryID: original.entryID, tempo: Tempo(90))
+        tmap.merge(with: edited)
+
+        #expect(tmap.map(\.tempo) == [Tempo(120), Tempo(90)])
+        #expect(tmap.first?.entryID == original.entryID)
+        #expect(Set(tmap.map(\.entryID)).count == 2)
+    }
+
+    @Test
     func merge_withEmpty() {
         var tmap = TempoMap()
 
@@ -318,6 +402,20 @@ extension TempoMapTests {
         #expect(newID == entryID)
         #expect(beatTimes == [BeatTime(5)])
         #expect(tmap[BeatTime(5)] == t120)
+    }
+
+    @Test
+    func move_keepsExtrasAndReorders() {
+        var tmap = TempoMap()
+
+        let moved = tmap.insert(beatTime: BeatTime(1), tempo: Tempo(120), extras: extras())
+        let other = tmap.insert(beatTime: BeatTime(2), tempo: Tempo(90))
+
+        tmap.move(entryID: moved.entryID, to: BeatTime(3))
+
+        #expect(tmap.map(\.entryID) == [other.entryID, moved.entryID])
+        #expect(tmap.last?.extras == extras())
+        #expect(tmap.hasExtras)
     }
 
     @Test
@@ -528,6 +626,19 @@ extension TempoMapTests {
     }
 
     @Test
+    func update_keepsOrderAmongTies() {
+        var tmap = TempoMap()
+
+        let first = tmap.insert(beatTime: BeatTime(1), tempo: Tempo(120))
+        let second = tmap.insert(beatTime: BeatTime(1), tempo: Tempo(90))
+
+        tmap.update(entryID: first.entryID, tempo: Tempo(100))
+
+        #expect(tmap.map(\.entryID) == [first.entryID, second.entryID])
+        #expect(tmap.map(\.tempo) == [Tempo(100), Tempo(90)])
+    }
+
+    @Test
     func update_notFound() {
         let t120 = Tempo(120)
         var tmap = TempoMap()
@@ -539,3 +650,5 @@ extension TempoMapTests {
         #expect(tmap.isEmpty)
     }
 }
+
+// swiftlint:enable file_length

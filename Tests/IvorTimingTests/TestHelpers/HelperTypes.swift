@@ -1,8 +1,23 @@
 // © 2026 John Gary Pusey (see LICENSE.md)
 
 @testable import IvorTiming
+import Testing
 import XestiNumbers
 import XestiTools
+
+// A meter's expected pulse and bar length, in whole notes.
+internal struct PulseCase {
+    internal let plain: String
+    internal let pulse: [Number]
+    internal let barLength: Number?
+}
+
+// What a meter should become when scaled by a factor.
+internal struct ScalingCase {
+    internal let plain: String
+    internal let factor: Number
+    internal let expected: String
+}
 
 // A duration type the package doesn't know about, for reaching the fallbacks in
 // `DurationProtocol`.
@@ -15,6 +30,22 @@ internal struct TickDuration {
 extension TickDuration: CustomStringConvertible {
     internal var description: String {
         "\(ticks) ticks"
+    }
+}
+
+// MARK: - CustomTestStringConvertible
+
+extension PulseCase: CustomTestStringConvertible {
+    internal var testDescription: String {
+        plain
+    }
+}
+
+// MARK: - CustomTestStringConvertible
+
+extension ScalingCase: CustomTestStringConvertible {
+    internal var testDescription: String {
+        "\(plain) × \(factor)"
     }
 }
 
@@ -82,4 +113,14 @@ extension TickTime: TimeProtocol {
     internal func moved(by _: DirectedDuration<TickDuration>) -> Self? {
         nil
     }
+}
+
+// MARK: - Sendable
+
+extension PulseCase: Sendable {
+}
+
+// MARK: - Sendable
+
+extension ScalingCase: Sendable {
 }

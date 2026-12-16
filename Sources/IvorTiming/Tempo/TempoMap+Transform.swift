@@ -36,6 +36,8 @@ extension TempoMap {
 
         let loBeatTime = try _resolvedLowerBound(anchor, containing: selectedRange)
 
+        var newEntries = entries
+
         for (idx, entry) in entries.enumerated() {
             guard entryIDs?.contains(entry.entryID) ?? true
             else { continue }
@@ -46,13 +48,15 @@ extension TempoMap {
                                                                           direction: result.direction))
             else { throw Error.augmentFailure(entry.beatTime) }
 
-            entries[idx] = StoredEntry(entryID: entry.entryID,
-                                       beatTime: newBeatTime,
-                                       tempo: entry.tempo,
-                                       extras: entry.extras)
+            newEntries[idx] = StoredEntry(entryID: entry.entryID,
+                                          beatTime: newBeatTime,
+                                          tempo: entry.tempo,
+                                          extras: entry.extras)
         }
 
-        entries.sort()
+        newEntries.sort()
+
+        entries = newEntries
     }
 
     /// Diminishes entry beat times by a rational factor.
@@ -85,6 +89,8 @@ extension TempoMap {
 
         let loBeatTime = try _resolvedLowerBound(anchor, containing: selectedRange)
 
+        var newEntries = entries
+
         for (idx, entry) in entries.enumerated() {
             guard entryIDs?.contains(entry.entryID) ?? true
             else { continue }
@@ -95,13 +101,15 @@ extension TempoMap {
                                                                           direction: result.direction))
             else { throw Error.diminishFailure(entry.beatTime) }
 
-            entries[idx] = StoredEntry(entryID: entry.entryID,
-                                       beatTime: newBeatTime,
-                                       tempo: entry.tempo,
-                                       extras: entry.extras)
+            newEntries[idx] = StoredEntry(entryID: entry.entryID,
+                                          beatTime: newBeatTime,
+                                          tempo: entry.tempo,
+                                          extras: entry.extras)
         }
 
-        entries.sort()
+        newEntries.sort()
+
+        entries = newEntries
     }
 
     /// Moves entry beat times by a directed duration.
@@ -118,6 +126,8 @@ extension TempoMap {
               !directedDuration.duration.isZero
         else { return }
 
+        var newEntries = entries
+
         for (idx, entry) in entries.enumerated() {
             guard entryIDs?.contains(entry.entryID) ?? true
             else { continue }
@@ -125,13 +135,15 @@ extension TempoMap {
             guard let newBeatTime = entry.beatTime.moved(by: directedDuration)
             else { throw Error.moveFailure(entry.beatTime) }
 
-            entries[idx] = StoredEntry(entryID: entry.entryID,
-                                       beatTime: newBeatTime,
-                                       tempo: entry.tempo,
-                                       extras: entry.extras)
+            newEntries[idx] = StoredEntry(entryID: entry.entryID,
+                                          beatTime: newBeatTime,
+                                          tempo: entry.tempo,
+                                          extras: entry.extras)
         }
 
-        entries.sort()
+        newEntries.sort()
+
+        entries = newEntries
     }
 
     /// Quantizes entry beat times to the nearest grid point defined by `quantizer`.
@@ -296,6 +308,8 @@ extension TempoMap {
         let hiBeatTime = anchorRange.upperBound
         let loBeatTime = anchorRange.lowerBound
 
+        var newEntries = entries
+
         for (idx, entry) in entries.enumerated() {
             guard entryIDs?.contains(entry.entryID) ?? true
             else { continue }
@@ -304,10 +318,10 @@ extension TempoMap {
                   let newBeatTime = loBeatTime.moved(by: dirDur)
             else { throw Error.reverseFailure(entry.beatTime) }
 
-            entries[idx] = StoredEntry(entryID: entry.entryID,
-                                       beatTime: newBeatTime,
-                                       tempo: entry.tempo,
-                                       extras: entry.extras)
+            newEntries[idx] = StoredEntry(entryID: entry.entryID,
+                                          beatTime: newBeatTime,
+                                          tempo: entry.tempo,
+                                          extras: entry.extras)
         }
 
         //
@@ -317,13 +331,15 @@ extension TempoMap {
         // among any unselected entries.
         //
         let selectedIndices = entries.indices.filter { entryIDs?.contains(entries[$0].entryID) ?? true }
-        let reversedEntries = selectedIndices.reversed().map { entries[$0] }
+        let reversedEntries = selectedIndices.reversed().map { newEntries[$0] }
 
         for (idx, entry) in zip(selectedIndices, reversedEntries) {
-            entries[idx] = entry
+            newEntries[idx] = entry
         }
 
-        entries.sort()
+        newEntries.sort()
+
+        entries = newEntries
     }
 
     /// Multiplies the unit of every tempo from a beat time onward by a factor, keeping each rate.

@@ -11,8 +11,8 @@ Musical time, duration, and tempo types.
 The IvorTiming framework provides musical time, duration, and tempo types
 written in Swift. Both beat-based (measured in whole notes) and wall-clock
 representations of time and duration are supported, along with tempo-based
-types for converting between the two and a quantizer for snapping beat times to
-rhythmic grid points.
+types for converting between the two, a quantizer for snapping beat times to
+rhythmic grid points, and meters.
 
 ```swift
 import IvorTiming
@@ -35,7 +35,7 @@ quantizer.quantize(BeatTime(plain: "0.33")!).plain  // "0 1/3"
 ```
 
 See <doc:UsingIvorTiming> for a full guide to times and durations, tempo maps,
-conversion, quantization, and error handling.
+conversion, quantization, meters, and error handling.
 
 ## Topics
 
@@ -68,6 +68,10 @@ conversion, quantization, and error handling.
 ### Quantization
 
 - ``BeatQuantizer``
+
+### Meter
+
+- ``Meter``
 
 ### Errors
 

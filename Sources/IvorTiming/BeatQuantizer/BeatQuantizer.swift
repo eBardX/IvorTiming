@@ -51,6 +51,29 @@ extension BeatQuantizer {
 
     // MARK: Public Instance Methods
 
+    /// Returns the first grid point later than `beatTime` across the grids of all factors.
+    ///
+    /// Use this method to find the shortest length that starts at a grid point and also ends on
+    /// one. With several factors, that length varies from point to point, and can be longer than
+    /// ``gridUnit``.
+    ///
+    /// - Parameter beatTime:   The beat time to search from. It doesn’t need to be a grid point.
+    ///
+    /// - Returns:  The earliest grid point strictly after `beatTime`.
+    public func firstGridPoint(after beatTime: BeatTime) -> BeatTime {
+        let value = beatTime.numberValue
+
+        var first = Self._firstPoint(after: value,
+                                     factor: sortedFactors[0])
+
+        for factor in sortedFactors.dropFirst() {
+            first = min(first, Self._firstPoint(after: value,
+                                                factor: factor))
+        }
+
+        return BeatTime(first)
+    }
+
     /// Returns the grid point nearest to `beatTime` across the grids of all factors.
     ///
     /// If points of two grids are equally near, the one on the coarser grid is returned.
@@ -88,6 +111,11 @@ extension BeatQuantizer {
         }
 
         return factors.reduce(Number(1)) { lcm($0, Number($1)) }
+    }
+
+    private static func _firstPoint(after value: Number,
+                                    factor: Number) -> Number {
+        Number(floor(value * factor).exact.intValue + 1) / factor
     }
 
     private static func _nearestPoint(to value: Number,

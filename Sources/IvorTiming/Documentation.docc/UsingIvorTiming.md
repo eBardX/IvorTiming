@@ -19,6 +19,7 @@ Beat time counts whole notes, not the beats of a meter: a quarter note is 1/4,
 a dotted eighth note 3/16, and a triplet eighth note 1/12. A ``TempoMap`` says
 how fast the music goes, a ``TimeConverter`` uses one to convert between the
 two kinds of time, and a ``BeatQuantizer`` snaps beat times to a rhythmic grid.
+A ``Meter`` says how long a bar is and how its beats are felt.
 
 ## Times and durations
 
@@ -57,8 +58,8 @@ file that must record which one it uses.
 ## Arithmetic
 
 A time plus or minus a duration is a time, the difference between two times is
-a duration, and a duration can be added to, subtracted from, or scaled by a
-`Number`:
+a duration, durations can be added to and subtracted from each other, and
+either a time or a duration can be scaled by a `Number`:
 
 ```swift
 let later = downbeat + triplet          // 4 1/12
@@ -212,7 +213,30 @@ let quantizer = try BeatQuantizer(factors: [16, 12])
 quantizer.quantize(BeatTime(plain: "0.33")!)    // 1/3
 quantizer.quantize(BeatTime(plain: "0.315")!)   // 5/16
 quantizer.gridUnit                              // 1/48
+quantizer.firstGridPoint(after: 0)              // 1/16
 ```
+
+With several factors, not every multiple of the grid unit is a grid point. To
+find where the grid continues after a given time, use
+``BeatQuantizer/firstGridPoint(after:)``.
+
+## Meters
+
+A ``Meter`` is one or more numerator groups over a denominator, such as 3/4,
+2+2+3/8, or 4/3, or it is ``Meter/free``, with no bar length and no beats. It
+never changes timing: beat time counts whole notes whatever the meter.
+
+```swift
+let meter = Meter(plain: "6/8")!
+
+meter.barLength                                 // 3/4
+meter.pulse                                     // two beats of 3/8
+meter.scaled(by: 2).plain                       // "6/4"
+```
+
+``Meter/pulse`` gives the felt beats, which can be uneven: a quarter, a
+quarter, and a dotted quarter for 2+2+3/8. ``Meter/evenPulse`` is the length
+they share, or `nil` if they differ.
 
 ## Error handling
 
@@ -228,6 +252,7 @@ Thrown errors conform to `EnhancedError` (from
 
 The failable initializers return `nil` rather than throwing, and the arithmetic
 operators stop execution on a result that would be negative, as do
+`DirectedDuration.init(duration:direction:)`, `Meter.scaled(by:)`,
 `Tempo.init(_:unit:)`, `Tempo.restated(in:)`, and
 `TempoMap.scaleUnits(by:from:)` on an invalid argument; see
 [Arithmetic](#Arithmetic).

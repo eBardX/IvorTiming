@@ -57,6 +57,24 @@ extension TempoMapTransformTests {
     }
 
     @Test
+    func augment_failureLeavesMapUnchanged() {
+        let beatTime = BeatTime(Number(1e10))
+        var map = TempoMap()
+
+        map.insert(beatTime: 1, tempo: Tempo(120))
+        map.insert(beatTime: beatTime, tempo: .default)
+
+        let original = map
+
+        // The first entry can be augmented this far, but the second can’t.
+        #expect(throws: TempoMap.Error.augmentFailure(beatTime)) {
+            try map.augment(by: Number(1e300), anchor: 0)
+        }
+
+        #expect(map == original)
+    }
+
+    @Test
     func augment_invalidAnchorThrows() {
         var map = TempoMap()
 
@@ -71,8 +89,10 @@ extension TempoMapTransformTests {
     func augment_invalidFactor() {
         var map = TempoMap()
 
-        #expect(throws: TempoMap.Error.self) {
-            try map.augment(by: Number(0))
+        for factor in [0, -2, frac(1, 2), .positiveInfinity] {
+            #expect(throws: TempoMap.Error.invalidAugmentationFactor(factor)) {
+                try map.augment(by: factor)
+            }
         }
     }
 
@@ -227,8 +247,10 @@ extension TempoMapTransformTests {
     func diminish_invalidFactor() {
         var map = TempoMap()
 
-        #expect(throws: TempoMap.Error.self) {
-            try map.diminish(by: Number(0))
+        for factor in [0, -2, frac(1, 2), .positiveInfinity] {
+            #expect(throws: TempoMap.Error.invalidDiminutionFactor(factor)) {
+                try map.diminish(by: factor)
+            }
         }
     }
 

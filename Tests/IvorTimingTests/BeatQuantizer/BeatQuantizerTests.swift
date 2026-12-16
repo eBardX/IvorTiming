@@ -11,6 +11,28 @@ struct BeatQuantizerTests {
 
 extension BeatQuantizerTests {
     @Test
+    func firstGridPoint_multipleFactors() throws {
+        let q = try BeatQuantizer(factors: [16, 12])
+
+        #expect(q.firstGridPoint(after: "0") == "1/16")
+        #expect(q.firstGridPoint(after: "1/48") == "1/16")
+        #expect(q.firstGridPoint(after: "1/16") == "1/12")
+        #expect(q.firstGridPoint(after: "1/12") == "1/8")
+        #expect(q.firstGridPoint(after: "15/16") == "1")
+        #expect(q.firstGridPoint(after: "1") == "17/16")
+    }
+
+    @Test
+    func firstGridPoint_singleFactor() throws {
+        let q = try BeatQuantizer(factors: [4])
+
+        #expect(q.firstGridPoint(after: "0") == "1/4")
+        #expect(q.firstGridPoint(after: "1/5") == "1/4")
+        #expect(q.firstGridPoint(after: "1/4") == "1/2")
+        #expect(q.firstGridPoint(after: "3/4") == "1")
+    }
+
+    @Test
     func gridUnit() throws {
         let q4 = try BeatQuantizer(factors: [4])
         let q43 = try BeatQuantizer(factors: [4, 3])
@@ -21,14 +43,14 @@ extension BeatQuantizerTests {
 
     @Test
     func init_emptyFactors() {
-        #expect(throws: BeatQuantizer.Error.self) { try BeatQuantizer(factors: []) }
+        #expect(throws: BeatQuantizer.Error.emptyFactors) { try BeatQuantizer(factors: []) }
     }
 
     @Test
     func init_invalidFactor() {
-        #expect(throws: BeatQuantizer.Error.self) { try BeatQuantizer(factors: [0]) }
-        #expect(throws: BeatQuantizer.Error.self) { try BeatQuantizer(factors: [-1]) }
-        #expect(throws: BeatQuantizer.Error.self) { try BeatQuantizer(factors: [4, 0, 2]) }
+        #expect(throws: BeatQuantizer.Error.invalidFactor(0)) { try BeatQuantizer(factors: [0]) }
+        #expect(throws: BeatQuantizer.Error.invalidFactor(-1)) { try BeatQuantizer(factors: [-1]) }
+        #expect(throws: BeatQuantizer.Error.invalidFactor(0)) { try BeatQuantizer(factors: [4, 0, 2]) }
     }
 
     @Test

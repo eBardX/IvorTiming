@@ -21,6 +21,25 @@ extension DirectedDurationTests {
     }
 
     @Test
+    func codable_inconsistentDirectionThrows() throws {
+        let moving = try encodedJSON(DirectedDuration(duration: BeatDuration(2), direction: .forward))
+        let still = try encodedJSON(DirectedDuration(duration: BeatDuration.zero, direction: .same))
+
+        // Swap the durations, so that each direction is paired with the wrong one.
+        let movingByZero = moving.replacingOccurrences(of: "2", with: "0")
+        let stillByTwo = still.replacingOccurrences(of: "0", with: "2")
+
+        #expect(movingByZero != moving)
+        #expect(stillByTwo != still)
+
+        for json in [movingByZero, stillByTwo] {
+            #expect(throws: DecodingError.self) {
+                try JSONDecoder().decode(DirectedDuration<BeatDuration>.self, from: Data(json.utf8))
+            }
+        }
+    }
+
+    @Test
     func equality() {
         let d1 = DirectedDuration(duration: BeatDuration(2), direction: .forward)
         let d2 = DirectedDuration(duration: BeatDuration(2), direction: .forward)

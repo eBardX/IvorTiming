@@ -51,6 +51,31 @@ extension TempoMapTests {
     }
 
     @Test
+    func codable_keepsExtras() throws {
+        var original = TempoMap(defaultTempo: Tempo(72))
+
+        original.insert(beatTime: 1, tempo: Tempo(120), extras: extras())
+        original.insert(beatTime: 2, tempo: Tempo(90))
+
+        let decoded = try codingRoundTrip(original)
+
+        #expect(decoded == original)
+        #expect(decoded.map(\.extras) == [extras(), nil])
+        #expect(decoded.hasExtras)
+    }
+
+    @Test
+    func codable_renewsIdentities() throws {
+        var original = TempoMap()
+
+        let entryID = original.insert(beatTime: 1, tempo: Tempo(120)).entryID
+        let decoded = try codingRoundTrip(original)
+
+        #expect(decoded.count == 1)
+        #expect(decoded.first?.entryID != entryID)
+    }
+
+    @Test
     func collection_empty() {
         let map = TempoMap()
 

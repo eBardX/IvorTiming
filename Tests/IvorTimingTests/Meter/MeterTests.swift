@@ -70,7 +70,7 @@ extension MeterTests {
         #expect(Meter(plain: "3 /4")?.plain == "3/4")
     }
 
-    @Test(arguments: ["0/4", "3/0", "+/8", "3/", "/4", "", "3+/8", "3/4/4", "a/4", "-3/4", "3.0/4", "Free", "3 4/4"])
+    @Test(arguments: ["0/4", "3/0", "+/8", "3/", "/4", "", "3+/8", "3/4/4", "a/4", "-3/4", "3.0/4", "Free", "3 4/4", "99999999999999999999/4"])
     func plain_rejects(_ plain: String) {
         #expect(Meter(plain: plain) == nil)
     }

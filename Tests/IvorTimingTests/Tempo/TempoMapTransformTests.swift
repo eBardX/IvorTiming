@@ -14,6 +14,18 @@ struct TempoMapTransformTests {
 
 extension TempoMapTransformTests {
     @Test
+    func augment_anchorBeforeFirstEntry() throws {
+        var map = TempoMap()
+
+        map.insert(beatTime: 2, tempo: .default)
+        map.insert(beatTime: 3, tempo: Tempo(120))
+
+        try map.augment(by: 2, anchor: 1)
+
+        #expect(map.map(\.beatTime) == [3, 5])
+    }
+
+    @Test
     func augment_emptyMapIsNoOp() throws {
         var map = TempoMap()
 
@@ -97,6 +109,21 @@ extension TempoMapTransformTests {
     }
 
     @Test
+    func augment_keepsIdentityTempoAndExtras() throws {
+        var map = TempoMap()
+
+        let firstID = map.insert(beatTime: 2, tempo: Tempo(90), extras: extras()).entryID
+        let lastID = map.insert(beatTime: 6, tempo: Tempo(120)).entryID
+
+        try map.augment(by: 2)
+
+        #expect(map.map(\.entryID) == [firstID, lastID])
+        #expect(map.map(\.tempo) == [Tempo(90), Tempo(120)])
+        #expect(map.map(\.extras) == [extras(), nil])
+        #expect(map.hasExtras)
+    }
+
+    @Test
     func augment_nilAnchorWithEntryIDsUsesSelectedRange() throws {
         var map = TempoMap()
         let t120 = Tempo(120)
@@ -155,6 +182,21 @@ extension TempoMapTransformTests {
         #expect(throws: TempoMap.Error.augmentFailure(beatTime)) {
             try map.augment(by: Number(1e300), anchor: 0)
         }
+    }
+
+    @Test
+    func augment_resortsEntries() throws {
+        var map = TempoMap()
+
+        let firstID = map.insert(beatTime: 1, tempo: .default).entryID
+        let middleID = map.insert(beatTime: 2, tempo: Tempo(90)).entryID
+        let lastID = map.insert(beatTime: 3, tempo: Tempo(120)).entryID
+
+        // The middle entry lands after the last one, which isn’t selected.
+        try map.augment(by: 4, entryIDs: [firstID, middleID])
+
+        #expect(map.map(\.beatTime) == [1, 3, 5])
+        #expect(map.map(\.entryID) == [firstID, lastID, middleID])
     }
 
     @Test
@@ -255,6 +297,21 @@ extension TempoMapTransformTests {
     }
 
     @Test
+    func diminish_keepsIdentityTempoAndExtras() throws {
+        var map = TempoMap()
+
+        let firstID = map.insert(beatTime: 2, tempo: Tempo(90), extras: extras()).entryID
+        let lastID = map.insert(beatTime: 6, tempo: Tempo(120)).entryID
+
+        try map.diminish(by: 2)
+
+        #expect(map.map(\.entryID) == [firstID, lastID])
+        #expect(map.map(\.tempo) == [Tempo(90), Tempo(120)])
+        #expect(map.map(\.extras) == [extras(), nil])
+        #expect(map.hasExtras)
+    }
+
+    @Test
     func diminish_noSelectedEntriesIsNoOp() throws {
         var map = TempoMap()
 
@@ -266,6 +323,21 @@ extension TempoMapTransformTests {
         try map.diminish(by: Number(2), entryIDs: [TempoMap.EntryID()])
 
         #expect(map == original)
+    }
+
+    @Test
+    func diminish_resortsEntries() throws {
+        var map = TempoMap()
+
+        let firstID = map.insert(beatTime: 1, tempo: .default).entryID
+        let middleID = map.insert(beatTime: 5, tempo: Tempo(90)).entryID
+        let lastID = map.insert(beatTime: 9, tempo: Tempo(120)).entryID
+
+        // The last entry lands before the middle one, which isn’t selected.
+        try map.diminish(by: 4, entryIDs: [firstID, lastID])
+
+        #expect(map.map(\.beatTime) == [1, 3, 5])
+        #expect(map.map(\.entryID) == [firstID, lastID, middleID])
     }
 
     @Test
@@ -335,6 +407,37 @@ extension TempoMapTransformTests {
     }
 
     @Test
+    func move_keepsIdentityTempoAndExtras() throws {
+        var map = TempoMap()
+
+        let firstID = map.insert(beatTime: 2, tempo: Tempo(90), extras: extras()).entryID
+        let lastID = map.insert(beatTime: 6, tempo: Tempo(120)).entryID
+
+        try map.move(by: DirectedDuration(duration: BeatDuration(1),
+                                          direction: .forward))
+
+        #expect(map.map(\.entryID) == [firstID, lastID])
+        #expect(map.map(\.tempo) == [Tempo(90), Tempo(120)])
+        #expect(map.map(\.extras) == [extras(), nil])
+        #expect(map.hasExtras)
+    }
+
+    @Test
+    func move_resortsEntries() throws {
+        var map = TempoMap()
+
+        let firstID = map.insert(beatTime: 1, tempo: .default).entryID
+        let lastID = map.insert(beatTime: 2, tempo: Tempo(120)).entryID
+
+        try map.move(by: DirectedDuration(duration: BeatDuration(4),
+                                          direction: .forward),
+                     entryIDs: [firstID])
+
+        #expect(map.map(\.beatTime) == [2, 5])
+        #expect(map.map(\.entryID) == [lastID, firstID])
+    }
+
+    @Test
     func move_shiftsBeatTimes() throws {
         var map = TempoMap()
 
@@ -398,6 +501,36 @@ extension TempoMapTransformTests {
 
         #expect(beatTimesByID[entryID1] == 0)
         #expect(beatTimesByID[entryID2] == BeatTime(4.49))
+    }
+
+    @Test
+    func quantize_keepsIdentityTempoAndExtras() throws {
+        var map = TempoMap()
+
+        let firstID = map.insert(beatTime: 2, tempo: Tempo(90), extras: extras()).entryID
+        let lastID = map.insert(beatTime: 6, tempo: Tempo(120)).entryID
+
+        try map.quantize(using: BeatQuantizer(factors: [4]))
+
+        #expect(map.map(\.entryID) == [firstID, lastID])
+        #expect(map.map(\.tempo) == [Tempo(90), Tempo(120)])
+        #expect(map.map(\.extras) == [extras(), nil])
+        #expect(map.hasExtras)
+    }
+
+    @Test
+    func quantize_resortsEntries() throws {
+        var map = TempoMap()
+
+        let firstID = map.insert(beatTime: beat(3, 5), tempo: .default).entryID
+        let lastID = map.insert(beatTime: beat(4, 5), tempo: Tempo(120)).entryID
+
+        // The first entry snaps forward, past the last one, which isn’t selected.
+        try map.quantize(using: BeatQuantizer(factors: [1]),
+                         entryIDs: [firstID])
+
+        #expect(map.map(\.beatTime) == [beat(4, 5), 1])
+        #expect(map.map(\.entryID) == [lastID, firstID])
     }
 
     @Test
@@ -702,6 +835,21 @@ extension TempoMapTransformTests {
     }
 
     @Test
+    func reverse_keepsIdentityTempoAndExtras() throws {
+        var map = TempoMap()
+
+        let firstID = map.insert(beatTime: 2, tempo: Tempo(90), extras: extras()).entryID
+        let lastID = map.insert(beatTime: 6, tempo: Tempo(120)).entryID
+
+        try map.reverse()
+
+        #expect(map.map(\.entryID) == [lastID, firstID])
+        #expect(map.map(\.tempo) == [Tempo(120), Tempo(90)])
+        #expect(map.map(\.extras) == [nil, extras()])
+        #expect(map.hasExtras)
+    }
+
+    @Test
     func reverse_mirrorsBeatTimes() throws {
         var map = TempoMap()
         let t120 = Tempo(120)
@@ -765,6 +913,20 @@ extension TempoMapTransformTests {
         // original curve run backwards would give.
         //
         #expect(reversed[2] == Tempo(105))
+    }
+
+    @Test
+    func reverse_rangeWiderThanEntries() throws {
+        var map = TempoMap()
+
+        map.insert(beatTime: 2, tempo: Tempo(90))
+        map.insert(beatTime: 3, tempo: Tempo(120))
+
+        // Mirrored around the middle of the range, 5, not of the entries.
+        try map.reverse(within: BeatTime(1)...9)
+
+        #expect(map.map(\.beatTime) == [7, 8])
+        #expect(map.map(\.tempo) == [Tempo(120), Tempo(90)])
     }
 
     @Test

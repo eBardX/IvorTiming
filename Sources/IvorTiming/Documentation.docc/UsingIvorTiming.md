@@ -21,7 +21,7 @@ how fast the music goes, a ``TimeConverter`` uses one to convert between the
 two kinds of time, and a ``BeatQuantizer`` snaps beat times to a rhythmic grid.
 A ``Meter`` says how long a bar is and how its beats are felt.
 
-## Times and durations
+### Times and durations
 
 All four time and duration types are non-negative. Beat times and durations
 hold an exact rational `Number` from
@@ -55,7 +55,7 @@ and duration types, for code that works with either kind of time.
 ``TimeBasis`` names a kind of time — `beat` or `wall` — for a setting or a
 file that must record which one it uses.
 
-## Arithmetic
+### Arithmetic
 
 A time plus or minus a duration is a time, the difference between two times is
 a duration, durations can be added to and subtracted from each other, and
@@ -95,7 +95,7 @@ PositiveDuration(BeatDuration.zero)     // nil
 A zero duration must have the direction ``TimeDirection/same``, and a nonzero
 one ``TimeDirection/forward`` or ``TimeDirection/backward``.
 
-## Tempo maps
+### Tempo maps
 
 A ``Tempo`` is written the way a score states it: a rate per minute of a note
 value, its *unit*. ♩. = 90 has a ``Tempo/rate`` of 90 and a ``Tempo/unit`` of
@@ -151,7 +151,7 @@ also a collection of its entries, but a position is valid only until the next
 change; to keep addressing an entry, use its ID. An entry can carry `Extras`
 (from [XestiTools](https://github.com/eBardX/XestiTools)) for data of your own.
 
-## Transforming a tempo map
+### Transforming a tempo map
 
 A tempo map can be transformed as a whole, or just the entries whose IDs you
 pass:
@@ -181,7 +181,7 @@ augmentation with ``TempoMap/scaleUnits(by:from:)``, using the same factor and
 anchor: each tempo keeps its rate while its unit grows, so ♪ = 240 becomes
 ♩ = 240. Nothing before the anchor changes speed.
 
-## Converting between beat time and wall time
+### Converting between beat time and wall time
 
 A ``TimeConverter`` takes a snapshot of a tempo map, so later changes to the
 map do not affect it, and converts in either direction:
@@ -200,7 +200,7 @@ At a steady tempo, a length of beat time lasts its length × 60 /
 TimeConverter(tempoMap: TempoMap()).wallTime(at: 1)   // 4 seconds
 ```
 
-## Quantizing
+### Quantizing
 
 A ``BeatQuantizer`` snaps a beat time to the nearest point on a rhythmic grid.
 Each of its factors `n` contributes a grid of `1/n`-whole-note subdivisions,
@@ -220,7 +220,7 @@ With several factors, not every multiple of the grid unit is a grid point. To
 find where the grid continues after a given time, use
 ``BeatQuantizer/firstGridPoint(after:)``.
 
-## Meters
+### Meters
 
 A ``Meter`` is one or more numerator groups over a denominator, such as 3/4,
 2+2+3/8, or 4/3, or it is ``Meter/free``, with no bar length and no beats. It
@@ -238,7 +238,22 @@ meter.scaled(by: 2).plain                       // "6/4"
 quarter, and a dotted quarter for 2+2+3/8. ``Meter/evenPulse`` is the length
 they share, or `nil` if they differ.
 
-## Error handling
+### Note values
+
+A ``NoteValue`` is a written duration, as a note or rest shows it: a base value
+from a breve to a 128th note, with up to two dots, and optionally as one of a
+tuplet. It says nothing about pitch.
+``NoteValue/decompose(_:)`` finds the note values that write a duration, tied
+if one isn’t enough:
+
+```swift
+NoteValue.decompose(BeatDuration(plain: "3/8")!)    // a dotted quarter
+NoteValue.decompose(BeatDuration(plain: "5/16")!)   // a quarter tied to a 16th
+NoteValue.decompose(BeatDuration(plain: "1/12")!)   // a triplet eighth
+NoteValue.decompose(BeatDuration(plain: "1/17")!)   // nil
+```
+
+### Error handling
 
 Thrown errors conform to `EnhancedError` (from
 [XestiTools](https://github.com/eBardX/XestiTools)): each has a `category` of
@@ -257,7 +272,7 @@ operators stop execution on a result that would be negative, as do
 `TempoMap.scaleUnits(by:from:)` on an invalid argument; see
 [Arithmetic](#Arithmetic).
 
-## Concurrency
+### Concurrency
 
 IvorTiming is built for Swift 6 strict concurrency. Every public type is a
 `Sendable` value type, so instances can be freely shared across tasks and actor

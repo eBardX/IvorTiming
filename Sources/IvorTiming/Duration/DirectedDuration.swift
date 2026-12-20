@@ -3,7 +3,7 @@
 /// A duration paired with a direction of movement.
 ///
 /// The direction must be consistent with the duration: a zero duration
-/// requires ``TimeDirection/same``, and a non-zero duration requires
+/// requires ``TimeDirection/same``, and a nonzero duration requires
 /// ``TimeDirection/forward`` or ``TimeDirection/backward``.
 public struct DirectedDuration<DurationType: DurationProtocol> {
 

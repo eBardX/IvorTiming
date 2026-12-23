@@ -13,42 +13,42 @@ struct PositiveDurationTests {
 extension PositiveDurationTests {
     @Test
     func codable_encodesTheDuration() throws {
-        #expect(try encodedJSON(positiveBeats(1, 8)) == encodedJSON(dur(1, 8)))
-        #expect(try codingRoundTrip(positiveBeats(1, 8)) == positiveBeats(1, 8))
+        #expect(try encodedJSON(positiveDur(1, 8)) == encodedJSON(dur(1, 8)))
+        #expect(try codingRoundTrip(positiveDur(1, 8)) == positiveDur(1, 8))
         #expect(try codingRoundTrip(positiveSeconds(3, 2)) == positiveSeconds(3, 2))
     }
 
     @Test
     func codable_rejectsZero() throws {
-        let data = try JSONEncoder().encode(BeatDuration.zero)
+        let data = try JSONEncoder().encode(ScoreDuration.zero)
 
         #expect(throws: DecodingError.self) {
-            try JSONDecoder().decode(PositiveDuration<BeatDuration>.self, from: data)
+            try JSONDecoder().decode(PositiveDuration<ScoreDuration>.self, from: data)
         }
     }
 
     @Test
     func hashable() {
-        #expect(Set([positiveBeats(1, 4), positiveBeats(1, 4), positiveBeats(1, 8)]).count == 2)
+        #expect(Set([positiveDur(1, 4), positiveDur(1, 4), positiveDur(1, 8)]).count == 2)
     }
 
     @Test
     func init_rejectsZero() {
-        #expect(PositiveDuration(BeatDuration.zero) == nil)
+        #expect(PositiveDuration(ScoreDuration.zero) == nil)
         #expect(PositiveDuration(dur(1, 4))?.duration == dur(1, 4))
         #expect(PositiveDuration.isValid(dur(1, 4)))
-        #expect(!PositiveDuration.isValid(BeatDuration.zero))
+        #expect(!PositiveDuration.isValid(ScoreDuration.zero))
     }
 
     @Test
     func scaled() {
-        #expect(positiveBeats(1, 8).scaled(by: 2) == positiveBeats(1, 4))
-        #expect(positiveBeats(1, 8).scaled(by: frac(1, 2)) == positiveBeats(1, 16))
-        #expect(positiveBeats(1, 8).scaled(by: 0) == nil)
+        #expect(positiveDur(1, 8).scaled(by: 2) == positiveDur(1, 4))
+        #expect(positiveDur(1, 8).scaled(by: frac(1, 2)) == positiveDur(1, 16))
+        #expect(positiveDur(1, 8).scaled(by: 0) == nil)
     }
 
     @Test
     func scaled_negativeFactor_returnsNil() {
-        #expect(positiveBeats(1, 8).scaled(by: -2) == nil)
+        #expect(positiveDur(1, 8).scaled(by: -2) == nil)
     }
 }

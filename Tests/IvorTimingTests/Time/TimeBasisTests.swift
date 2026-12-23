@@ -12,10 +12,10 @@ struct TimeBasisTests {
 extension TimeBasisTests {
     @Test
     func codable() throws {
-        let beatData = try JSONEncoder().encode(TimeBasis.beat)
+        let scoreData = try JSONEncoder().encode(TimeBasis.score)
         let wallData = try JSONEncoder().encode(TimeBasis.wall)
 
-        #expect(try JSONDecoder().decode(TimeBasis.self, from: beatData) == .beat)
+        #expect(try JSONDecoder().decode(TimeBasis.self, from: scoreData) == .score)
         #expect(try JSONDecoder().decode(TimeBasis.self, from: wallData) == .wall)
     }
 
@@ -31,26 +31,26 @@ extension TimeBasisTests {
 
     @Test
     func comparable() {
-        #expect(TimeBasis.beat < TimeBasis.wall)
-        #expect(!(TimeBasis.wall < TimeBasis.beat))
+        #expect(TimeBasis.score < TimeBasis.wall)
+        #expect(!(TimeBasis.wall < TimeBasis.score))
     }
 
     @Test
     func description() {
-        #expect(TimeBasis.beat.description == "beat")
+        #expect(TimeBasis.score.description == "score")
         #expect(TimeBasis.wall.description == "wall")
     }
 
     @Test
     func equality() {
-        #expect(TimeBasis.beat == .beat)
+        #expect(TimeBasis.score == .score)
         #expect(TimeBasis.wall == .wall)
-        #expect(TimeBasis.beat != .wall)
+        #expect(TimeBasis.score != .wall)
     }
 
     @Test
     func hashable() {
-        let set: Set<TimeBasis> = [.beat, .beat, .wall]
+        let set: Set<TimeBasis> = [.score, .score, .wall]
 
         #expect(set.count == 2)
     }
@@ -63,7 +63,7 @@ extension TimeBasisTests {
 
     @Test
     func init_valid() throws {
-        #expect(try TimeBasis(stringValue: "beat") == .beat)
+        #expect(try TimeBasis(stringValue: "score") == .score)
         #expect(try TimeBasis(stringValue: "wall") == .wall)
     }
 }

@@ -11,7 +11,7 @@ extension TempoMap {
     /// A stable identity for a single entry in a ``TempoMap``, represented as a
     /// validated string.
     ///
-    /// An entry’s beat time, tempo, and extras can all change — via
+    /// An entry’s score time, tempo, and extras can all change — via
     /// ``TempoMap/update(entryID:tempo:extras:)`` or ``TempoMap/move(entryID:to:)`` — without
     /// affecting its identity, so a caller can keep addressing the same entry across
     /// an edit that reorders it, rather than recomputing which ordinal position it

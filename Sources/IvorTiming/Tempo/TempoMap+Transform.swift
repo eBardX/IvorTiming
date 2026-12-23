@@ -6,12 +6,12 @@ extension TempoMap {
 
     // MARK: Public Instance Methods
 
-    /// Augments entry beat times by a rational factor.
+    /// Augments entry score times by a rational factor.
     ///
-    /// - Parameter factor:     A rational number ≥ 1 by which to stretch the selected entry beat
+    /// - Parameter factor:     A rational number ≥ 1 by which to stretch the selected entry score
     ///                         times.
-    /// - Parameter anchor:     The low beat-time bound to stretch beat times relative to. `nil`
-    ///                         resolves to the beat time of the first entry in the map, or —
+    /// - Parameter anchor:     The low score-time bound to stretch score times relative to. `nil`
+    ///                         resolves to the score time of the first entry in the map, or —
     ///                         when `entryIDs` is non-`nil` — of the first selected entry.
     /// - Parameter entryIDs:   The identities of the entries to augment, or `nil` to augment every
     ///                         entry in the map.
@@ -21,7 +21,7 @@ extension TempoMap {
     ///             bound of the entries being augmented; otherwise,
     ///             ``TempoMap/Error/augmentFailure(_:)`` if an entry cannot be augmented.
     public mutating func augment(by factor: Number,
-                                 anchor: BeatTime? = nil,
+                                 anchor: ScoreTime? = nil,
                                  entryIDs: Set<EntryID>? = nil) throws(Error) {
         guard factor.isRational,
               factor >= 1
@@ -31,10 +31,10 @@ extension TempoMap {
               factor > 1
         else { return }
 
-        guard let selectedRange = _selectedBeatTimeRange(entryIDs: entryIDs)
+        guard let selectedRange = _selectedScoreTimeRange(entryIDs: entryIDs)
         else { return }
 
-        let loBeatTime = try _resolvedLowerBound(anchor, containing: selectedRange)
+        let loScoreTime = try _resolvedLowerBound(anchor, containing: selectedRange)
 
         var newEntries = entries
 
@@ -42,14 +42,14 @@ extension TempoMap {
             guard entryIDs?.contains(entry.entryID) ?? true
             else { continue }
 
-            guard let result = loBeatTime.duration(to: entry.beatTime),
+            guard let result = loScoreTime.duration(to: entry.scoreTime),
                   let duration = result.duration.multiplied(by: factor),
-                  let newBeatTime = loBeatTime.moved(by: DirectedDuration(duration: duration,
-                                                                          direction: result.direction))
-            else { throw Error.augmentFailure(entry.beatTime) }
+                  let newScoreTime = loScoreTime.moved(by: DirectedDuration(duration: duration,
+                                                                            direction: result.direction))
+            else { throw Error.augmentFailure(entry.scoreTime) }
 
             newEntries[idx] = StoredEntry(entryID: entry.entryID,
-                                          beatTime: newBeatTime,
+                                          scoreTime: newScoreTime,
                                           tempo: entry.tempo,
                                           extras: entry.extras)
         }
@@ -59,12 +59,12 @@ extension TempoMap {
         entries = newEntries
     }
 
-    /// Diminishes entry beat times by a rational factor.
+    /// Diminishes entry score times by a rational factor.
     ///
-    /// - Parameter factor:     A rational number ≥ 1 by which to compress the selected entry beat
+    /// - Parameter factor:     A rational number ≥ 1 by which to compress the selected entry score
     ///                         times.
-    /// - Parameter anchor:     The low beat-time bound to compress beat times relative to. `nil`
-    ///                         resolves to the beat time of the first entry in the map, or —
+    /// - Parameter anchor:     The low score-time bound to compress score times relative to. `nil`
+    ///                         resolves to the score time of the first entry in the map, or —
     ///                         when `entryIDs` is non-`nil` — of the first selected entry.
     /// - Parameter entryIDs:   The identities of the entries to diminish, or `nil` to diminish
     ///                         every entry in the map.
@@ -74,7 +74,7 @@ extension TempoMap {
     ///             bound of the entries being diminished; otherwise,
     ///             ``TempoMap/Error/diminishFailure(_:)`` if an entry cannot be diminished.
     public mutating func diminish(by factor: Number,
-                                  anchor: BeatTime? = nil,
+                                  anchor: ScoreTime? = nil,
                                   entryIDs: Set<EntryID>? = nil) throws(Error) {
         guard factor.isRational,
               factor >= 1
@@ -84,10 +84,10 @@ extension TempoMap {
               factor > 1
         else { return }
 
-        guard let selectedRange = _selectedBeatTimeRange(entryIDs: entryIDs)
+        guard let selectedRange = _selectedScoreTimeRange(entryIDs: entryIDs)
         else { return }
 
-        let loBeatTime = try _resolvedLowerBound(anchor, containing: selectedRange)
+        let loScoreTime = try _resolvedLowerBound(anchor, containing: selectedRange)
 
         var newEntries = entries
 
@@ -95,14 +95,14 @@ extension TempoMap {
             guard entryIDs?.contains(entry.entryID) ?? true
             else { continue }
 
-            guard let result = loBeatTime.duration(to: entry.beatTime),
+            guard let result = loScoreTime.duration(to: entry.scoreTime),
                   let duration = result.duration.divided(by: factor),
-                  let newBeatTime = loBeatTime.moved(by: DirectedDuration(duration: duration,
-                                                                          direction: result.direction))
-            else { throw Error.diminishFailure(entry.beatTime) }
+                  let newScoreTime = loScoreTime.moved(by: DirectedDuration(duration: duration,
+                                                                            direction: result.direction))
+            else { throw Error.diminishFailure(entry.scoreTime) }
 
             newEntries[idx] = StoredEntry(entryID: entry.entryID,
-                                          beatTime: newBeatTime,
+                                          scoreTime: newScoreTime,
                                           tempo: entry.tempo,
                                           extras: entry.extras)
         }
@@ -112,15 +112,15 @@ extension TempoMap {
         entries = newEntries
     }
 
-    /// Moves entry beat times by a directed duration.
+    /// Moves entry score times by a directed duration.
     ///
     /// - Parameter directedDuration:   The directed duration by which to move the selected entry
-    ///                                 beat times.
+    ///                                 score times.
     /// - Parameter entryIDs:           The identities of the entries to move, or `nil` to move
     ///                                 every entry in the map.
     ///
     /// - Throws:   ``TempoMap/Error/moveFailure(_:)`` if an entry cannot be moved.
-    public mutating func move(by directedDuration: DirectedDuration<BeatDuration>,
+    public mutating func move(by directedDuration: DirectedDuration<ScoreDuration>,
                               entryIDs: Set<EntryID>? = nil) throws(Error) {
         guard !entries.isEmpty,
               !directedDuration.duration.isZero
@@ -132,11 +132,11 @@ extension TempoMap {
             guard entryIDs?.contains(entry.entryID) ?? true
             else { continue }
 
-            guard let newBeatTime = entry.beatTime.moved(by: directedDuration)
-            else { throw Error.moveFailure(entry.beatTime) }
+            guard let newScoreTime = entry.scoreTime.moved(by: directedDuration)
+            else { throw Error.moveFailure(entry.scoreTime) }
 
             newEntries[idx] = StoredEntry(entryID: entry.entryID,
-                                          beatTime: newBeatTime,
+                                          scoreTime: newScoreTime,
                                           tempo: entry.tempo,
                                           extras: entry.extras)
         }
@@ -146,17 +146,17 @@ extension TempoMap {
         entries = newEntries
     }
 
-    /// Quantizes entry beat times to the nearest grid point defined by `quantizer`.
+    /// Quantizes entry score times to the nearest grid point defined by `quantizer`.
     ///
     /// Unlike `augment`/`diminish`/`move`/`reverse`, this never throws — an already-built
-    /// ``BeatQuantizer`` has already had its factors validated, so there is nothing left for
+    /// ``ScoreQuantizer`` has already had its factors validated, so there is nothing left for
     /// this call to fail on, and snapping an entry to a grid point can never overflow the way a
     /// relative move can.
     ///
-    /// - Parameter quantizer:   The quantizer whose grid to snap entry beat times to.
+    /// - Parameter quantizer:   The quantizer whose grid to snap entry score times to.
     /// - Parameter entryIDs:    The identities of the entries to quantize, or `nil` to quantize
     ///                          every entry in the map.
-    public mutating func quantize(using quantizer: BeatQuantizer,
+    public mutating func quantize(using quantizer: ScoreQuantizer,
                                   entryIDs: Set<EntryID>? = nil) {
         guard !entries.isEmpty
         else { return }
@@ -166,7 +166,7 @@ extension TempoMap {
             else { continue }
 
             entries[idx] = StoredEntry(entryID: entry.entryID,
-                                       beatTime: quantizer.quantize(entry.beatTime),
+                                       scoreTime: quantizer.quantize(entry.scoreTime),
                                        tempo: entry.tempo,
                                        extras: entry.extras)
         }
@@ -174,7 +174,7 @@ extension TempoMap {
         entries.sort()
     }
 
-    /// Replaces this tempo map’s entries within a beat-time range with another map’s, so that the
+    /// Replaces this tempo map’s entries within a score-time range with another map’s, so that the
     /// range has the other map’s tempos and everything outside it keeps its own.
     ///
     /// The range takes the tempos `other` has over a stretch of the same length that begins at
@@ -196,14 +196,14 @@ extension TempoMap {
     ///
     /// Replacing tempos with the same ones, from an equal map at the same time, changes nothing.
     ///
-    /// - Parameter range:  The beat times whose tempos are replaced. An empty range changes
+    /// - Parameter range:  The score times whose tempos are replaced. An empty range changes
     ///                     nothing.
     /// - Parameter other:  The tempo map whose tempos take their place.
-    /// - Parameter start:  The beat time in `other` that lands on the start of `range`. `nil`
+    /// - Parameter start:  The score time in `other` that lands on the start of `range`. `nil`
     ///                     resolves to the start of `range` itself.
-    public mutating func replaceEntries(within range: Range<BeatTime>,
+    public mutating func replaceEntries(within range: Range<ScoreTime>,
                                         with other: Self,
-                                        from start: BeatTime? = nil) {
+                                        from start: ScoreTime? = nil) {
         let lower = range.lowerBound
         let upper = range.upperBound
         let otherLower = start ?? lower
@@ -215,11 +215,11 @@ extension TempoMap {
         let otherUpper = otherLower + (upper - lower)
 
         var added: [EntryID] = []
-        var newEntries = entries.filter { $0.beatTime < lower }
+        var newEntries = entries.filter { $0.scoreTime < lower }
 
         func add(_ tempo: Tempo,
-                 at beatTime: BeatTime) {
-            let entry = StoredEntry(beatTime: beatTime,
+                 at scoreTime: ScoreTime) {
+            let entry = StoredEntry(scoreTime: scoreTime,
                                     tempo: tempo,
                                     extras: nil)
 
@@ -234,27 +234,27 @@ extension TempoMap {
         //
         // Of several entries of `other` at its start, only the last is in effect from there on.
         //
-        if let entry = other.entries.last(where: { $0.beatTime == otherLower }) {
-            newEntries.append(StoredEntry(beatTime: lower,
+        if let entry = other.entries.last(where: { $0.scoreTime == otherLower }) {
+            newEntries.append(StoredEntry(scoreTime: lower,
                                           tempo: entry.tempo,
                                           extras: entry.extras))
         } else {
             add(other[otherLower], at: lower)
         }
 
-        for entry in other.entries where entry.beatTime > otherLower && entry.beatTime < otherUpper {
-            newEntries.append(StoredEntry(beatTime: lower + (entry.beatTime - otherLower),
+        for entry in other.entries where entry.scoreTime > otherLower && entry.scoreTime < otherUpper {
+            newEntries.append(StoredEntry(scoreTime: lower + (entry.scoreTime - otherLower),
                                           tempo: entry.tempo,
                                           extras: entry.extras))
         }
 
         add(other._arrivingTempo(at: otherUpper), at: upper)
 
-        if !entries.contains(where: { $0.beatTime == upper }) {
+        if !entries.contains(where: { $0.scoreTime == upper }) {
             add(self[upper], at: upper)
         }
 
-        newEntries += entries.filter { $0.beatTime >= upper }
+        newEntries += entries.filter { $0.scoreTime >= upper }
 
         for entryID in added {
             if let index = newEntries.firstIndex(where: { $0.entryID == entryID }),
@@ -265,8 +265,8 @@ extension TempoMap {
 
         if lower == .zero,
            newEntries != entries,
-           newEntries.first?.beatTime != .zero {
-            newEntries.insert(StoredEntry(beatTime: .zero,
+           newEntries.first?.scoreTime != .zero {
+            newEntries.insert(StoredEntry(scoreTime: .zero,
                                           tempo: other[otherLower],
                                           extras: nil),
                               at: 0)
@@ -276,9 +276,9 @@ extension TempoMap {
         hasExtras = Self.hasExtras(in: newEntries)
     }
 
-    /// Reverses the order of entries within a beat-time range.
+    /// Reverses the order of entries within a score-time range.
     ///
-    /// Each entry’s beat time is mirrored within the range, and entries that share a beat time
+    /// Each entry’s score time is mirrored within the range, and entries that share a score time
     /// swap order, so a step keeps its flat segments on either side.
     ///
     /// A ramp is reversed by its endpoints only. Its curve isn’t flipped: the reversed ramp is
@@ -287,26 +287,26 @@ extension TempoMap {
     /// 120 to 60, played as any ritardando from 120 to 60 is played, not as the accelerando run
     /// backwards in time.
     ///
-    /// - Parameter beatTimeRange:   The beat-time range to mirror entry beat times around. `nil`
-    ///                              resolves to the map’s own beat-time range, or — when
+    /// - Parameter scoreTimeRange:  The score-time range to mirror entry score times around. `nil`
+    ///                              resolves to the map’s own score-time range, or — when
     ///                              `entryIDs` is non-`nil` — the selected entries’ own range.
     /// - Parameter entryIDs:        The identities of the entries to reverse, or `nil` to reverse
     ///                              every entry in the map.
     ///
-    /// - Throws:   ``TempoMap/Error/invalidAnchor`` if `beatTimeRange` does not contain the
-    ///             beat-time range of the entries being reversed; otherwise,
+    /// - Throws:   ``TempoMap/Error/invalidAnchor`` if `scoreTimeRange` does not contain the
+    ///             score-time range of the entries being reversed; otherwise,
     ///             ``TempoMap/Error/reverseFailure(_:)`` if an entry cannot be reversed.
-    public mutating func reverse(within beatTimeRange: ClosedRange<BeatTime>? = nil,
+    public mutating func reverse(within scoreTimeRange: ClosedRange<ScoreTime>? = nil,
                                  entryIDs: Set<EntryID>? = nil) throws(Error) {
         guard !entries.isEmpty
         else { return }
 
-        guard let selectedRange = _selectedBeatTimeRange(entryIDs: entryIDs)
+        guard let selectedRange = _selectedScoreTimeRange(entryIDs: entryIDs)
         else { return }
 
-        let anchorRange = try _resolvedRange(beatTimeRange, containing: selectedRange)
-        let hiBeatTime = anchorRange.upperBound
-        let loBeatTime = anchorRange.lowerBound
+        let anchorRange = try _resolvedRange(scoreTimeRange, containing: selectedRange)
+        let hiScoreTime = anchorRange.upperBound
+        let loScoreTime = anchorRange.lowerBound
 
         var newEntries = entries
 
@@ -314,19 +314,19 @@ extension TempoMap {
             guard entryIDs?.contains(entry.entryID) ?? true
             else { continue }
 
-            guard let dirDur = entry.beatTime.duration(to: hiBeatTime),
-                  let newBeatTime = loBeatTime.moved(by: dirDur)
-            else { throw Error.reverseFailure(entry.beatTime) }
+            guard let dirDur = entry.scoreTime.duration(to: hiScoreTime),
+                  let newScoreTime = loScoreTime.moved(by: dirDur)
+            else { throw Error.reverseFailure(entry.scoreTime) }
 
             newEntries[idx] = StoredEntry(entryID: entry.entryID,
-                                          beatTime: newBeatTime,
+                                          scoreTime: newScoreTime,
                                           tempo: entry.tempo,
                                           extras: entry.extras)
         }
 
         //
-        // Mirroring reverses the selected entries' order in beat time, so reverse their order in the
-        // array too. Entries that share a beat time (a step: the old value, then the new) must swap
+        // Mirroring reverses the selected entries' order in score time, so reverse their order in the
+        // array too. Entries that share a score time (a step: the old value, then the new) must swap
         // as well, or the step comes out backwards. The stable sort then merges them back in
         // among any unselected entries.
         //
@@ -342,7 +342,7 @@ extension TempoMap {
         entries = newEntries
     }
 
-    /// Multiplies the unit of every tempo from a beat time onward by a factor, keeping each rate.
+    /// Multiplies the unit of every tempo from a score time onward by a factor, keeping each rate.
     ///
     /// Use this after augmenting or diminishing the music from `anchor` by `factor`, to keep its
     /// sound: each tempo keeps its rate, and its speed in whole notes per minute scales with the
@@ -360,38 +360,38 @@ extension TempoMap {
     /// close to the original but not identical.
     ///
     /// - Parameter factor:   The factor to multiply each unit by.
-    /// - Parameter anchor:   The beat time from which units are scaled.
+    /// - Parameter anchor:   The score time from which units are scaled.
     ///
     /// - Precondition: `factor` is a positive rational number.
     public mutating func scaleUnits(by factor: Number,
-                                    from anchor: BeatTime) {
+                                    from anchor: ScoreTime) {
         precondition(factor.isRational && factor.isPositive,
                      "Invalid unit scaling factor: \(factor)")
 
         guard factor != 1
         else { return }
 
-        let firstIndex = entries.firstIndex { $0.beatTime >= anchor } ?? entries.endIndex
-        let hasEntryAtAnchor = firstIndex < entries.endIndex && entries[firstIndex].beatTime == anchor
+        let firstIndex = entries.firstIndex { $0.scoreTime >= anchor } ?? entries.endIndex
+        let hasEntryAtAnchor = firstIndex < entries.endIndex && entries[firstIndex].scoreTime == anchor
         let arrivingTempo = hasEntryAtAnchor ? entries[firstIndex].tempo : self[anchor]
 
         var scaledEntries = Array(entries[..<firstIndex])
 
         if anchor != .zero {
-            scaledEntries.append(StoredEntry(beatTime: anchor,
+            scaledEntries.append(StoredEntry(scoreTime: anchor,
                                              tempo: arrivingTempo,
                                              extras: nil))
         }
 
         if !hasEntryAtAnchor {
-            scaledEntries.append(StoredEntry(beatTime: anchor,
+            scaledEntries.append(StoredEntry(scoreTime: anchor,
                                              tempo: _scaled(arrivingTempo, by: factor),
                                              extras: nil))
         }
 
         for entry in entries[firstIndex...] {
             scaledEntries.append(StoredEntry(entryID: entry.entryID,
-                                             beatTime: entry.beatTime,
+                                             scoreTime: entry.scoreTime,
                                              tempo: _scaled(entry.tempo, by: factor),
                                              extras: entry.extras))
         }
@@ -402,16 +402,16 @@ extension TempoMap {
     // MARK: Private Instance Methods
 
     //
-    // The tempo the music reaches at `beatTime`: the end of any ramp that runs into it, which is
+    // The tempo the music reaches at `scoreTime`: the end of any ramp that runs into it, which is
     // the first of several entries there, where the subscript gives the last.
     //
-    private func _arrivingTempo(at beatTime: BeatTime) -> Tempo {
-        entries.first { $0.beatTime == beatTime }?.tempo ?? self[beatTime]
+    private func _arrivingTempo(at scoreTime: ScoreTime) -> Tempo {
+        entries.first { $0.scoreTime == scoreTime }?.tempo ?? self[scoreTime]
     }
 
     //
     // Whether `entries`, as this map's, would give the same tempos everywhere without the one at
-    // `index`: it repeats a neighbor at the same beat time, or the tempo is flat on both sides of
+    // `index`: it repeats a neighbor at the same score time, or the tempo is flat on both sides of
     // it. Before the first entry the tempo is the first entry's, and after the last it's the
     // last's.
     //
@@ -423,8 +423,8 @@ extension TempoMap {
         let matchesPrevious = previous?.tempo == entry.tempo
         let matchesNext = next?.tempo == entry.tempo
 
-        if matchesPrevious && previous?.beatTime == entry.beatTime
-           || matchesNext && next?.beatTime == entry.beatTime {
+        if matchesPrevious && previous?.scoreTime == entry.scoreTime
+           || matchesNext && next?.scoreTime == entry.scoreTime {
             return true
         }
 
@@ -449,8 +449,8 @@ extension TempoMap {
     // no later than that range's low bound, or the stretch it pivots would be applied against
     // entries it doesn't actually bound.
     //
-    private func _resolvedLowerBound(_ anchor: BeatTime?,
-                                     containing selectedRange: ClosedRange<BeatTime>) throws(Error) -> BeatTime {
+    private func _resolvedLowerBound(_ anchor: ScoreTime?,
+                                     containing selectedRange: ClosedRange<ScoreTime>) throws(Error) -> ScoreTime {
         guard let anchor
         else { return selectedRange.lowerBound }
 
@@ -465,8 +465,8 @@ extension TempoMap {
     // entries being operated on. A caller-supplied range must fully contain `selectedRange`, or
     // the mirror it pivots around would reflect entries it doesn't actually bound.
     //
-    private func _resolvedRange(_ anchorRange: ClosedRange<BeatTime>?,
-                                containing selectedRange: ClosedRange<BeatTime>) throws(Error) -> ClosedRange<BeatTime> {
+    private func _resolvedRange(_ anchorRange: ClosedRange<ScoreTime>?,
+                                containing selectedRange: ClosedRange<ScoreTime>) throws(Error) -> ClosedRange<ScoreTime> {
         guard let anchorRange
         else { return selectedRange }
 
@@ -486,16 +486,16 @@ extension TempoMap {
     }
 
     //
-    // `entries` is always kept sorted by beat time, so the first and last elements of any
-    // (order-preserving) subsequence of it bound that subsequence's beat-time range.
+    // `entries` is always kept sorted by score time, so the first and last elements of any
+    // (order-preserving) subsequence of it bound that subsequence's score-time range.
     //
-    private func _selectedBeatTimeRange(entryIDs: Set<EntryID>?) -> ClosedRange<BeatTime>? {
+    private func _selectedScoreTimeRange(entryIDs: Set<EntryID>?) -> ClosedRange<ScoreTime>? {
         let selected = entryIDs.map { ids in entries.filter { ids.contains($0.entryID) } } ?? entries
 
         guard let first = selected.first,
               let last = selected.last
         else { return nil }
 
-        return first.beatTime...last.beatTime
+        return first.scoreTime...last.scoreTime
     }
 }

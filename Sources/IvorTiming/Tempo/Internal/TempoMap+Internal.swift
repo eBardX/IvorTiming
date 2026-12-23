@@ -7,9 +7,9 @@ extension TempoMap {
     // MARK: Internal Type Methods
 
     //
-    // Keeps the first occurrence of each exact duplicate (same beat time, tempo, and
+    // Keeps the first occurrence of each exact duplicate (same score time, tempo, and
     // extras — `StoredEntry`'s own `==` already excludes identity) and drops the rest,
-    // matching the rule `insert(beatTime:tempo:extras:)` applies to a live tempo map.
+    // matching the rule `insert(scoreTime:tempo:extras:)` applies to a live tempo map.
     //
     internal static func deduplicated(_ entries: [StoredEntry]) -> [StoredEntry] {
         var result: [StoredEntry] = []
@@ -27,11 +27,11 @@ extension TempoMap {
 
     // MARK: Internal Instance Methods
 
-    internal func firstIndex(beatTime: BeatTime,
+    internal func firstIndex(scoreTime: ScoreTime,
                              tempo: Tempo,
                              extras: Extras?) -> Int? {
         entries.firstIndex {
-            (beatTime, tempo, extras) == ($0.beatTime, $0.tempo, $0.extras)
+            (scoreTime, tempo, extras) == ($0.scoreTime, $0.tempo, $0.extras)
         }
     }
 
@@ -39,7 +39,7 @@ extension TempoMap {
         entries.firstIndex { $0.entryID == entryID }
     }
 
-    internal func insertionIndex(for beatTime: BeatTime) -> Int {
-        entries.firstIndex { beatTime < $0.beatTime } ?? entries.endIndex
+    internal func insertionIndex(for scoreTime: ScoreTime) -> Int {
+        entries.firstIndex { scoreTime < $0.scoreTime } ?? entries.endIndex
     }
 }

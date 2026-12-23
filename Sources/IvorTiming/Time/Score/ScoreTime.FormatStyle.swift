@@ -4,12 +4,12 @@ public import Foundation
 
 private import XestiNumbers
 
-extension BeatTime {
+extension ScoreTime {
 
     // MARK: Public Nested Types
 
     /// A format style that produces an attributed string representation of a
-    /// ``BeatTime`` value.
+    /// ``ScoreTime`` value.
     public struct FormatStyle {
 
         // MARK: Public Initializers
@@ -39,32 +39,32 @@ extension BeatTime {
 
 // MARK: - FormatStyle
 
-extension BeatTime.FormatStyle: FormatStyle {
+extension ScoreTime.FormatStyle: FormatStyle {
 
     // MARK: Public Instance Methods
 
-    /// Returns an attributed string representation of the given beat time.
+    /// Returns an attributed string representation of the given score time.
     ///
-    /// - Parameter value:  The beat time to format.
+    /// - Parameter value:  The score time to format.
     ///
     /// - Returns:  An attributed string representation of `value`.
-    public func format(_ value: BeatTime) -> AttributedString {
+    public func format(_ value: ScoreTime) -> AttributedString {
         baseStyle.format(value.numberValue)
     }
 }
 
 // MARK: - Sendable
 
-extension BeatTime.FormatStyle: Sendable {
+extension ScoreTime.FormatStyle: Sendable {
 }
 
 // MARK: -
 
-extension BeatTime {
+extension ScoreTime {
 
     // MARK: Public Instance Methods
 
-    /// Returns an attributed string representation of this beat time using the
+    /// Returns an attributed string representation of this score time using the
     /// default format style.
     public func formatted() -> AttributedString {
         FormatStyle().format(self)

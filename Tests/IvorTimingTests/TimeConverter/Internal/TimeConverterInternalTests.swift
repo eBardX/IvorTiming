@@ -12,17 +12,17 @@ struct TimeConverterInternalTests {
 
 extension TimeConverterInternalTests {
     @Test
-    func floorIndex_forBeatTime() {
+    func floorIndex_forScoreTime() {
         let t120 = Tempo(120)
         var tmap = TempoMap()
 
-        tmap.insert(beatTime: BeatTime(0), tempo: t120)
-        tmap.insert(beatTime: beat(1, 2), tempo: t120)
+        tmap.insert(scoreTime: ScoreTime(0), tempo: t120)
+        tmap.insert(scoreTime: scoreTime(1, 2), tempo: t120)
 
         let tconv = TimeConverter(tempoMap: tmap)
 
-        #expect(tconv.floorIndex(for: beat(1, 4)) == 0)
-        #expect(tconv.floorIndex(for: beat(5, 4)) == 1)
+        #expect(tconv.floorIndex(for: scoreTime(1, 4)) == 0)
+        #expect(tconv.floorIndex(for: scoreTime(5, 4)) == 1)
     }
 
     @Test
@@ -30,8 +30,8 @@ extension TimeConverterInternalTests {
         let t120 = Tempo(120)
         var tmap = TempoMap()
 
-        tmap.insert(beatTime: BeatTime(0), tempo: t120)
-        tmap.insert(beatTime: beat(1, 2), tempo: t120)
+        tmap.insert(scoreTime: ScoreTime(0), tempo: t120)
+        tmap.insert(scoreTime: scoreTime(1, 2), tempo: t120)
 
         let tconv = TimeConverter(tempoMap: tmap)
 
@@ -44,8 +44,8 @@ extension TimeConverterInternalTests {
         let t120 = Tempo(120)
         var tmap = TempoMap()
 
-        tmap.insert(beatTime: BeatTime(0), tempo: t120)
-        tmap.insert(beatTime: beat(1, 2), tempo: t120)
+        tmap.insert(scoreTime: ScoreTime(0), tempo: t120)
+        tmap.insert(scoreTime: scoreTime(1, 2), tempo: t120)
 
         var tconv = TimeConverter(tempoMap: tmap)
 
@@ -62,8 +62,8 @@ extension TimeConverterInternalTests {
         let t60  = Tempo(60)
         var tmap = TempoMap()
 
-        tmap.insert(beatTime: BeatTime(0), tempo: t120)
-        tmap.insert(beatTime: BeatTime(1), tempo: t60)
+        tmap.insert(scoreTime: ScoreTime(0), tempo: t120)
+        tmap.insert(scoreTime: ScoreTime(1), tempo: t60)
 
         var tconv = TimeConverter(tempoMap: tmap)
 
@@ -89,8 +89,8 @@ extension TimeConverterInternalTests {
         let t120 = Tempo(120)
         var tmap = TempoMap()
 
-        tmap.insert(beatTime: BeatTime(0), tempo: t60)
-        tmap.insert(beatTime: BeatTime(1), tempo: t120)
+        tmap.insert(scoreTime: ScoreTime(0), tempo: t60)
+        tmap.insert(scoreTime: ScoreTime(1), tempo: t120)
 
         var tconv = TimeConverter(tempoMap: tmap)
 

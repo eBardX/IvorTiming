@@ -8,11 +8,6 @@ import XestiTools
 
 // MARK: -
 
-internal func beat(_ numerator: Int,
-                   _ denominator: Int = 1) -> BeatTime {
-    BeatTime(frac(numerator, denominator))
-}
-
 internal func codingRoundTrip<Value: Codable>(_ value: Value) throws -> Value {
     try JSONDecoder().decode(Value.self, from: JSONEncoder().encode(value))
 }
@@ -22,8 +17,8 @@ internal func dottedQuarter(_ rate: UInt) -> Tempo {
 }
 
 internal func dur(_ numerator: Int,
-                  _ denominator: Int = 1) -> BeatDuration {
-    BeatDuration(frac(numerator, denominator))
+                  _ denominator: Int = 1) -> ScoreDuration {
+    ScoreDuration(frac(numerator, denominator))
 }
 
 internal func encodedJSON(_ value: some Encodable) throws -> String {
@@ -55,9 +50,9 @@ internal func meter(_ plain: String) -> Meter {
     Meter(plain: plain)!
 }
 
-// A positive beat duration of `numerator / denominator` whole notes.
-internal func positiveBeats(_ numerator: Int,
-                            _ denominator: Int = 1) -> PositiveDuration<BeatDuration> {
+// A positive score duration of `numerator / denominator` whole notes.
+internal func positiveDur(_ numerator: Int,
+                          _ denominator: Int = 1) -> PositiveDuration<ScoreDuration> {
     // swiftlint:disable:next force_unwrapping
     PositiveDuration(dur(numerator, denominator))!
 }
@@ -67,4 +62,9 @@ internal func positiveSeconds(_ numerator: Int,
                               _ denominator: Int = 1) -> PositiveDuration<WallDuration> {
     // swiftlint:disable:next force_unwrapping
     PositiveDuration(WallDuration(numberValue: frac(numerator, denominator))!)!
+}
+
+internal func scoreTime(_ numerator: Int,
+                        _ denominator: Int = 1) -> ScoreTime {
+    ScoreTime(frac(numerator, denominator))
 }

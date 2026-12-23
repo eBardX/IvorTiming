@@ -13,22 +13,22 @@ struct TempoMapStoredEntryTests {
 
 extension TempoMapStoredEntryTests {
     @Test
-    func beatTime() {
+    func scoreTime() {
         let t120 = Tempo(120)
-        let simple = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
-        let extended = TempoMap.StoredEntry(beatTime: BeatTime(2),
+        let simple = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
+        let extended = TempoMap.StoredEntry(scoreTime: ScoreTime(2),
                                             tempo: t120,
                                             extras: Extras(elements: [Extra(name: "tag")]))
 
-        #expect(simple.beatTime == BeatTime(1))
-        #expect(extended.beatTime == BeatTime(2))
+        #expect(simple.scoreTime == ScoreTime(1))
+        #expect(extended.scoreTime == ScoreTime(2))
     }
 
     @Test
     func codable() throws {
         let t120 = Tempo(120)
-        let simple = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
-        let extended = TempoMap.StoredEntry(beatTime: BeatTime(2),
+        let simple = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
+        let extended = TempoMap.StoredEntry(scoreTime: ScoreTime(2),
                                             tempo: t120,
                                             extras: Extras(elements: [Extra(name: "tag")]))
 
@@ -43,8 +43,8 @@ extension TempoMapStoredEntryTests {
     @Test
     func comparable() {
         let t120 = Tempo(120)
-        let earlier = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
-        let later = TempoMap.StoredEntry(beatTime: BeatTime(2), tempo: t120, extras: nil)
+        let earlier = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
+        let later = TempoMap.StoredEntry(scoreTime: ScoreTime(2), tempo: t120, extras: nil)
 
         #expect(earlier < later)
         #expect(!(later < earlier))
@@ -53,8 +53,8 @@ extension TempoMapStoredEntryTests {
     @Test
     func entryID_defaultsToFreshIdentity() {
         let t120 = Tempo(120)
-        let e1 = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
-        let e2 = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
+        let e1 = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
+        let e2 = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
 
         #expect(e1.entryID != e2.entryID)
     }
@@ -63,7 +63,7 @@ extension TempoMapStoredEntryTests {
     func entryID_explicit() {
         let t120 = Tempo(120)
         let entryID = TempoMap.EntryID()
-        let entry = TempoMap.StoredEntry(entryID: entryID, beatTime: BeatTime(1), tempo: t120, extras: nil)
+        let entry = TempoMap.StoredEntry(entryID: entryID, scoreTime: ScoreTime(1), tempo: t120, extras: nil)
 
         #expect(entry.entryID == entryID)
     }
@@ -71,8 +71,8 @@ extension TempoMapStoredEntryTests {
     @Test
     func equality() {
         let t120 = Tempo(120)
-        let e1 = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
-        let e2 = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
+        let e1 = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
+        let e2 = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
 
         #expect(e1 == e2)
     }
@@ -80,8 +80,8 @@ extension TempoMapStoredEntryTests {
     @Test
     func equality_ignoresIdentity() {
         let t120 = Tempo(120)
-        let e1 = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
-        let e2 = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
+        let e1 = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
+        let e2 = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
 
         #expect(e1.entryID != e2.entryID)
         #expect(e1 == e2)
@@ -91,8 +91,8 @@ extension TempoMapStoredEntryTests {
     func extras() {
         let t120 = Tempo(120)
         let extrasValue = Extras(elements: [Extra(name: "tag")])
-        let simple = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
-        let extended = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: extrasValue)
+        let simple = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
+        let extended = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: extrasValue)
 
         #expect(simple.extras == nil)
         #expect(extended.extras == extrasValue)
@@ -102,9 +102,9 @@ extension TempoMapStoredEntryTests {
     func inequality() {
         let t120 = Tempo(120)
         let t90 = Tempo(90)
-        let e1 = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
-        let e2 = TempoMap.StoredEntry(beatTime: BeatTime(2), tempo: t120, extras: nil)
-        let e3 = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t90, extras: nil)
+        let e1 = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
+        let e2 = TempoMap.StoredEntry(scoreTime: ScoreTime(2), tempo: t120, extras: nil)
+        let e3 = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t90, extras: nil)
 
         #expect(e1 != e2)
         #expect(e1 != e3)
@@ -113,7 +113,7 @@ extension TempoMapStoredEntryTests {
     @Test
     func init_emptyExtras() {
         let t120 = Tempo(120)
-        let entry = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: Extras())
+        let entry = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: Extras())
 
         #expect(entry.extras == nil)
     }
@@ -121,7 +121,7 @@ extension TempoMapStoredEntryTests {
     @Test
     func init_noExtras() {
         let t120 = Tempo(120)
-        let entry = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
+        let entry = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
 
         #expect(entry.extras == nil)
     }
@@ -130,7 +130,7 @@ extension TempoMapStoredEntryTests {
     func init_withExtras() {
         let t120 = Tempo(120)
         let extrasValue = Extras(elements: [Extra(name: "tag")])
-        let entry = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: extrasValue)
+        let entry = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: extrasValue)
 
         #expect(entry.extras == extrasValue)
     }
@@ -139,8 +139,8 @@ extension TempoMapStoredEntryTests {
     func tempo() {
         let t120 = Tempo(120)
         let t90 = Tempo(90)
-        let simple = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
-        let extended = TempoMap.StoredEntry(beatTime: BeatTime(1),
+        let simple = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
+        let extended = TempoMap.StoredEntry(scoreTime: ScoreTime(1),
                                             tempo: t90,
                                             extras: Extras(elements: [Extra(name: "tag")]))
 

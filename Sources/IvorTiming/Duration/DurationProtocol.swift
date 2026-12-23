@@ -63,7 +63,7 @@ extension DurationProtocol {
     /// The plain string representation of this duration.
     public var plain: String {
         switch self {
-        case let value as BeatDuration:
+        case let value as ScoreDuration:
             value.plain
 
         case let value as WallDuration:
@@ -80,7 +80,7 @@ extension DurationProtocol {
     /// default format style.
     public func formatted() -> AttributedString {
         switch self {
-        case let value as BeatDuration:
+        case let value as ScoreDuration:
             value.formatted()
 
         case let value as WallDuration:

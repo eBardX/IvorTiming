@@ -2,11 +2,11 @@
 
 public import XestiTools
 
-extension BeatQuantizer {
+extension ScoreQuantizer {
 
     // MARK: Public Nested Types
 
-    /// An error that can occur while performing a beat quantizer operation.
+    /// An error that can occur while performing a score quantizer operation.
     public enum Error {
         /// An empty array of subdivision factors.
         case emptyFactors
@@ -18,7 +18,7 @@ extension BeatQuantizer {
 
 // MARK: - EnhancedError
 
-extension BeatQuantizer.Error: EnhancedError {
+extension ScoreQuantizer.Error: EnhancedError {
 
     // MARK: Public Instance Properties
 
@@ -41,10 +41,10 @@ extension BeatQuantizer.Error: EnhancedError {
 
 // MARK: - Equatable
 
-extension BeatQuantizer.Error: Equatable {
+extension ScoreQuantizer.Error: Equatable {
 }
 
 // MARK: - Sendable
 
-extension BeatQuantizer.Error: Sendable {
+extension ScoreQuantizer.Error: Sendable {
 }

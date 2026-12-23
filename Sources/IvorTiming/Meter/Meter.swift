@@ -10,7 +10,7 @@ private import Foundation
 /// such as 2+2+3/8, is *grouped*. Any positive integer denominator is allowed, so 4/3 and 7/12 are
 /// meters too. A *free* meter has no bar length and no pulse.
 ///
-/// A meter never changes timing: ``BeatTime`` and ``BeatDuration`` count
+/// A meter never changes timing: ``ScoreTime`` and ``ScoreDuration`` count
 /// whole notes whatever the meter. It only says where the barlines and the felt beats — the
 /// ``pulse`` — fall.
 ///
@@ -105,17 +105,17 @@ extension Meter {
     /// the denominator, or `nil` if this meter is free.
     ///
     /// For example, 6/8 has a bar length of 3/4, and 2+2+3/8 one of 7/8.
-    public var barLength: BeatDuration? {
+    public var barLength: ScoreDuration? {
         guard let denominator
         else { return nil }
 
-        return BeatDuration(Number(numerator: numerators.reduce(0, +),
-                                   denominator: denominator))
+        return ScoreDuration(Number(numerator: numerators.reduce(0, +),
+                                    denominator: denominator))
     }
 
     /// The length of each beat of this meter, if its beats are all the same length; otherwise —
     /// for an uneven grouped meter such as 3+2/8, or a free meter — `nil`.
-    public var evenPulse: BeatDuration? {
+    public var evenPulse: ScoreDuration? {
         let pulse = pulse
 
         guard let first = pulse.first,
@@ -149,14 +149,14 @@ extension Meter {
     ///   - otherwise, with *n* a multiple of 3 greater than 3, is compound, with *n*/3 beats of
     ///     3/*d*: 6/8 is 2 × ♩., 6/4 is 2 × 𝅗𝅥., and 6/12 is 2 × ♩;
     ///   - otherwise has *n* beats of 1/*d*: 5/8 is 5 × ♪, 3/4 is 3 × ♩, and 4/3 is 4 × 1/3.
-    public var pulse: [BeatDuration] {
+    public var pulse: [ScoreDuration] {
         guard let denominator
         else { return [] }
 
         if numerators.count > 1 {
             return numerators.map {
-                BeatDuration(Number(numerator: $0,
-                                    denominator: denominator))
+                ScoreDuration(Number(numerator: $0,
+                                     denominator: denominator))
             }
         }
 
@@ -164,19 +164,19 @@ extension Meter {
 
         if numerator == 3,
            denominator >= 8 {
-            return [BeatDuration(Number(numerator: 3,
-                                        denominator: denominator))]
+            return [ScoreDuration(Number(numerator: 3,
+                                         denominator: denominator))]
         }
 
         if numerator > 3,
            numerator.isMultiple(of: 3) {
-            return Array(repeating: BeatDuration(Number(numerator: 3,
-                                                        denominator: denominator)),
+            return Array(repeating: ScoreDuration(Number(numerator: 3,
+                                                         denominator: denominator)),
                          count: Int(numerator / 3))
         }
 
-        return Array(repeating: BeatDuration(Number(numerator: 1,
-                                                    denominator: denominator)),
+        return Array(repeating: ScoreDuration(Number(numerator: 1,
+                                                     denominator: denominator)),
                      count: Int(numerator))
     }
 

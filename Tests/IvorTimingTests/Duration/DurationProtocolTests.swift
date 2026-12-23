@@ -13,8 +13,8 @@ struct DurationProtocolTests {
 
 extension DurationProtocolTests {
     @Test
-    func formatted_beatDuration() {
-        let duration: any DurationProtocol = BeatDuration(4)
+    func formatted_scoreDuration() {
+        let duration: any DurationProtocol = ScoreDuration(4)
 
         #expect(!duration.formatted().characters.isEmpty)
     }
@@ -34,8 +34,8 @@ extension DurationProtocolTests {
     }
 
     @Test
-    func plain_beatDuration() {
-        let duration: any DurationProtocol = BeatDuration(4)
+    func plain_scoreDuration() {
+        let duration: any DurationProtocol = ScoreDuration(4)
 
         #expect(duration.plain == "4")
     }

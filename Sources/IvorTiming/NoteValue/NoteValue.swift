@@ -5,13 +5,13 @@ public import XestiNumbers
 /// A written duration, as a note or rest shows it: a base value from a breve down to a 128th note,
 /// with up to two dots, and optionally as one of a tuplet.
 ///
-/// A note value says nothing about pitch. Nor is it an amount of time, as a ``BeatDuration`` is,
+/// A note value says nothing about pitch. Nor is it an amount of time, as a ``ScoreDuration`` is,
 /// but a way to write one: 5/16 is one duration, but takes two tied note values.
 ///
 /// A tuplet number *m*, such as 3 for a triplet, shortens the value by *m*:*n*, where *n* is the
 /// largest power of two below *m*: 3:2, 5:4, 6:4, 7:4, 9:8 … 15:8.
 ///
-/// Use ``decompose(_:)`` to find the note values that write a ``BeatDuration``.
+/// Use ``decompose(_:)`` to find the note values that write a ``ScoreDuration``.
 public struct NoteValue {
 
     // MARK: Public Initializers
@@ -87,7 +87,7 @@ extension NoteValue {
     /// - Parameter duration:   The duration to write.
     ///
     /// - Returns:  The note values, longest first and all with the same tuplet number, or `nil`.
-    public static func decompose(_ duration: BeatDuration) -> [Self]? {
+    public static func decompose(_ duration: ScoreDuration) -> [Self]? {
         let value = duration.numberValue
 
         guard value.isExact,

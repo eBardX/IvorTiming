@@ -11,10 +11,10 @@ extension TimeConverter {
 
         // MARK: Internal Initializers
 
-        internal init(beatTime: BeatTime,
+        internal init(scoreTime: ScoreTime,
                       tempo: Tempo) {
-            self.beatDuration = 0
-            self.beatTime = beatTime
+            self.scoreDuration = 0
+            self.scoreTime = scoreTime
             self.tempo = tempo
             self.tempoChange = 0
             self.wallDuration = 0
@@ -23,10 +23,10 @@ extension TimeConverter {
 
         // MARK: Internal Instance Properties
 
-        internal let beatTime: BeatTime
+        internal let scoreTime: ScoreTime
         internal let tempo: Tempo
 
-        internal var beatDuration: BeatDuration
+        internal var scoreDuration: ScoreDuration
         internal var tempoChange: Number
         internal var wallDuration: WallDuration
         internal var wallTime: WallTime

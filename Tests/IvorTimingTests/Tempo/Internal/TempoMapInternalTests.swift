@@ -20,9 +20,9 @@ extension TempoMapInternalTests {
     func deduplicated_keepsFirstOccurrence() {
         let t120 = Tempo(120)
         let t90  = Tempo(90)
-        let first = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
-        let duplicate = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
-        let distinct = TempoMap.StoredEntry(beatTime: BeatTime(2), tempo: t90, extras: nil)
+        let first = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
+        let duplicate = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
+        let distinct = TempoMap.StoredEntry(scoreTime: ScoreTime(2), tempo: t90, extras: nil)
         let result = TempoMap.deduplicated([first, duplicate, distinct])
 
         #expect(result.count == 2)
@@ -35,7 +35,7 @@ extension TempoMapInternalTests {
         let t120 = Tempo(120)
         var tmap = TempoMap()
 
-        tmap.insert(beatTime: BeatTime(1), tempo: t120)
+        tmap.insert(scoreTime: ScoreTime(1), tempo: t120)
 
         var foundEntryID: TempoMap.EntryID?
 
@@ -59,9 +59,9 @@ extension TempoMapInternalTests {
         let t120 = Tempo(120)
         var tmap = TempoMap()
 
-        tmap.insert(beatTime: BeatTime(1), tempo: t120)
+        tmap.insert(scoreTime: ScoreTime(1), tempo: t120)
 
-        #expect(tmap.firstIndex(beatTime: BeatTime(1), tempo: t120, extras: nil) == 0)
+        #expect(tmap.firstIndex(scoreTime: ScoreTime(1), tempo: t120, extras: nil) == 0)
     }
 
     @Test
@@ -69,9 +69,9 @@ extension TempoMapInternalTests {
         let t120 = Tempo(120)
         var tmap = TempoMap()
 
-        tmap.insert(beatTime: BeatTime(1), tempo: t120)
+        tmap.insert(scoreTime: ScoreTime(1), tempo: t120)
 
-        let index = tmap.firstIndex(beatTime: BeatTime(2), tempo: t120, extras: nil)
+        let index = tmap.firstIndex(scoreTime: ScoreTime(2), tempo: t120, extras: nil)
 
         #expect(index == nil)
     }
@@ -84,7 +84,7 @@ extension TempoMapInternalTests {
     @Test
     func hasExtras_withExtras() {
         let t120 = Tempo(120)
-        let entry = TempoMap.StoredEntry(beatTime: BeatTime(1),
+        let entry = TempoMap.StoredEntry(scoreTime: ScoreTime(1),
                                          tempo: t120,
                                          extras: Extras(elements: [Extra(name: "tag")]))
 
@@ -94,36 +94,36 @@ extension TempoMapInternalTests {
     @Test
     func hasExtras_withoutExtras() {
         let t120 = Tempo(120)
-        let entry = TempoMap.StoredEntry(beatTime: BeatTime(1), tempo: t120, extras: nil)
+        let entry = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
 
         #expect(!TempoMap.hasExtras(in: [entry]))
     }
 
     @Test
-    func insertionIndex_afterEqualBeatTimes() {
+    func insertionIndex_afterEqualScoreTimes() {
         var tmap = TempoMap()
 
-        tmap.insert(beatTime: BeatTime(1), tempo: Tempo(60))
-        tmap.insert(beatTime: BeatTime(1), tempo: Tempo(120))
-        tmap.insert(beatTime: BeatTime(3), tempo: Tempo(90))
+        tmap.insert(scoreTime: ScoreTime(1), tempo: Tempo(60))
+        tmap.insert(scoreTime: ScoreTime(1), tempo: Tempo(120))
+        tmap.insert(scoreTime: ScoreTime(3), tempo: Tempo(90))
 
-        #expect(tmap.insertionIndex(for: BeatTime(1)) == 2)
+        #expect(tmap.insertionIndex(for: ScoreTime(1)) == 2)
     }
 
     @Test
     func insertionIndex_empty() {
         let tmap = TempoMap()
 
-        #expect(tmap.insertionIndex(for: BeatTime(1)) == 0)
+        #expect(tmap.insertionIndex(for: ScoreTime(1)) == 0)
     }
 
     @Test
     func insertionIndex_end() {
         var tmap = TempoMap()
 
-        tmap.insert(beatTime: BeatTime(1), tempo: Tempo(120))
+        tmap.insert(scoreTime: ScoreTime(1), tempo: Tempo(120))
 
-        #expect(tmap.insertionIndex(for: BeatTime(2)) == 1)
+        #expect(tmap.insertionIndex(for: ScoreTime(2)) == 1)
     }
 
     @Test
@@ -131,9 +131,9 @@ extension TempoMapInternalTests {
         let t120 = Tempo(120)
         var tmap = TempoMap()
 
-        tmap.insert(beatTime: BeatTime(1), tempo: t120)
-        tmap.insert(beatTime: BeatTime(3), tempo: t120)
+        tmap.insert(scoreTime: ScoreTime(1), tempo: t120)
+        tmap.insert(scoreTime: ScoreTime(3), tempo: t120)
 
-        #expect(tmap.insertionIndex(for: BeatTime(2)) == 1)
+        #expect(tmap.insertionIndex(for: ScoreTime(2)) == 1)
     }
 }

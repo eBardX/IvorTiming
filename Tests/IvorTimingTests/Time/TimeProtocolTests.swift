@@ -13,8 +13,8 @@ struct TimeProtocolTests {
 
 extension TimeProtocolTests {
     @Test
-    func formatted_beatTime() {
-        let time: any TimeProtocol = BeatTime(4)
+    func formatted_scoreTime() {
+        let time: any TimeProtocol = ScoreTime(4)
 
         #expect(!time.formatted().characters.isEmpty)
     }
@@ -34,8 +34,8 @@ extension TimeProtocolTests {
     }
 
     @Test
-    func plain_beatTime() {
-        let time: any TimeProtocol = BeatTime(4)
+    func plain_scoreTime() {
+        let time: any TimeProtocol = ScoreTime(4)
 
         #expect(time.plain == "4")
     }

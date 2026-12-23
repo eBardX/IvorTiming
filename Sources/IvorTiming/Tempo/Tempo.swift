@@ -27,7 +27,7 @@ public struct Tempo {
     ///
     /// - Precondition: `rate` is greater than zero, and `unit` is positive.
     public init(_ rate: UInt,
-                unit: BeatDuration = .quarter) {
+                unit: ScoreDuration = .quarter) {
         precondition(Self._isValid(rate: Number(rate),
                                    unit: unit),
                      "Invalid tempo: \(rate) per \(unit.numberValue)")
@@ -48,7 +48,7 @@ public struct Tempo {
         let parts = plain.split(separator: Self.plainSeparator,
                                 omittingEmptySubsequences: false)
 
-        let unit: BeatDuration
+        let unit: ScoreDuration
         let rateText: Substring
 
         switch parts.count {
@@ -58,7 +58,7 @@ public struct Tempo {
 
         case 2:
             guard let unitValue = Self._parseExactNumber(parts[0]),
-                  let parsedUnit = BeatDuration(numberValue: unitValue)
+                  let parsedUnit = ScoreDuration(numberValue: unitValue)
             else { return nil }
 
             unit = parsedUnit
@@ -82,7 +82,7 @@ public struct Tempo {
     /// - Parameter unit:   The note value the rate counts, in whole notes. Must be positive.
     ///                     Defaults to a quarter note.
     public init?(rate: Number,
-                 unit: BeatDuration = .quarter) {
+                 unit: ScoreDuration = .quarter) {
         guard Self._isValid(rate: rate,
                             unit: unit)
         else { return nil }
@@ -98,12 +98,12 @@ public struct Tempo {
     public let rate: Number
 
     /// The note value the rate counts, in whole notes. For example, 3/8 for ♩. = 90.
-    public let unit: BeatDuration
+    public let unit: ScoreDuration
 
     // MARK: Internal Initializers
 
     internal init(uncheckedRate rate: Number,
-                  unit: BeatDuration) {
+                  unit: ScoreDuration) {
         self.rate = rate
         self.unit = unit
     }
@@ -152,7 +152,7 @@ extension Tempo {
     /// - Returns:  A tempo with the given unit and the same ``numberValue`` as this tempo.
     ///
     /// - Precondition: `unit` is positive.
-    public func restated(in unit: BeatDuration) -> Self {
+    public func restated(in unit: ScoreDuration) -> Self {
         precondition(unit.numberValue.isPositive,
                      "Invalid tempo unit: \(unit.numberValue)")
 
@@ -201,7 +201,7 @@ extension Tempo {
     // MARK: Private Type Methods
 
     private static func _isValid(rate: Number,
-                                 unit: BeatDuration) -> Bool {
+                                 unit: ScoreDuration) -> Bool {
         rate.isExact
             && rate.isRational
             && rate.isPositive

@@ -49,7 +49,7 @@ extension TimeProtocol {
     /// The plain string representation of this time.
     public var plain: String {
         switch self {
-        case let value as BeatTime:
+        case let value as ScoreTime:
             value.plain
 
         case let value as WallTime:
@@ -66,7 +66,7 @@ extension TimeProtocol {
     /// default format style.
     public func formatted() -> AttributedString {
         switch self {
-        case let value as BeatTime:
+        case let value as ScoreTime:
             value.formatted()
 
         case let value as WallTime:

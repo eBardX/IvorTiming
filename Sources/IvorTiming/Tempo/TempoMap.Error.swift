@@ -10,10 +10,10 @@ extension TempoMap {
     /// An error thrown by ``TempoMap`` operations.
     public enum Error {
         /// A failure that occurred while augmenting an entry.
-        case augmentFailure(BeatTime)
+        case augmentFailure(ScoreTime)
 
         /// A failure that occurred while diminishing an entry.
-        case diminishFailure(BeatTime)
+        case diminishFailure(ScoreTime)
 
         /// An anchor that does not contain the range of the entries it is being applied to.
         case invalidAnchor
@@ -25,10 +25,10 @@ extension TempoMap {
         case invalidDiminutionFactor(Number)
 
         /// A failure that occurred while moving an entry.
-        case moveFailure(BeatTime)
+        case moveFailure(ScoreTime)
 
         /// A failure that occurred while reversing an entry.
-        case reverseFailure(BeatTime)
+        case reverseFailure(ScoreTime)
     }
 }
 
@@ -46,11 +46,11 @@ extension TempoMap.Error: EnhancedError {
     /// A human-readable description of this error.
     public var message: String {
         switch self {
-        case let .augmentFailure(beatTime):
-            "Unable to augment tempo map entry, beat time: \(beatTime)"
+        case let .augmentFailure(scoreTime):
+            "Unable to augment tempo map entry, score time: \(scoreTime)"
 
-        case let .diminishFailure(beatTime):
-            "Unable to diminish tempo map entry, beat time: \(beatTime)"
+        case let .diminishFailure(scoreTime):
+            "Unable to diminish tempo map entry, score time: \(scoreTime)"
 
         case .invalidAnchor:
             "Invalid anchor: does not contain the range of entries it is being applied to"
@@ -61,11 +61,11 @@ extension TempoMap.Error: EnhancedError {
         case let .invalidDiminutionFactor(factor):
             "Invalid diminution factor: \(factor)"
 
-        case let .moveFailure(beatTime):
-            "Unable to move tempo map entry, beat time: \(beatTime)"
+        case let .moveFailure(scoreTime):
+            "Unable to move tempo map entry, score time: \(scoreTime)"
 
-        case let .reverseFailure(beatTime):
-            "Unable to reverse tempo map entry, beat time: \(beatTime)"
+        case let .reverseFailure(scoreTime):
+            "Unable to reverse tempo map entry, score time: \(scoreTime)"
         }
     }
 }

@@ -7,8 +7,8 @@ extension TempoMap {
     // MARK: Internal Nested Types
 
     internal enum StoredEntry {
-        case extended(EntryID, BeatTime, Tempo, Extras)
-        case simple(EntryID, BeatTime, Tempo)
+        case extended(EntryID, ScoreTime, Tempo, Extras)
+        case simple(EntryID, ScoreTime, Tempo)
 
         // MARK: Internal Initializers
 
@@ -18,13 +18,13 @@ extension TempoMap {
         // keep an existing identity across a content change: `update(entryID:tempo:extras:)`.
         //
         internal init(entryID: EntryID = EntryID(),
-                      beatTime: BeatTime,
+                      scoreTime: ScoreTime,
                       tempo: Tempo,
                       extras: Extras?) {
             if let extras, !extras.isEmpty {
-                self = .extended(entryID, beatTime, tempo, extras)
+                self = .extended(entryID, scoreTime, tempo, extras)
             } else {
-                self = .simple(entryID, beatTime, tempo)
+                self = .simple(entryID, scoreTime, tempo)
             }
         }
     }
@@ -35,14 +35,6 @@ extension TempoMap {
 extension TempoMap.StoredEntry {
 
     // MARK: Internal Instance Properties
-
-    internal var beatTime: BeatTime {
-        switch self {
-        case let .extended(_, beatTime, _, _),
-            let .simple(_, beatTime, _):
-            beatTime
-        }
-    }
 
     internal var entryID: TempoMap.EntryID {
         switch self {
@@ -59,6 +51,14 @@ extension TempoMap.StoredEntry {
 
         default:
             nil
+        }
+    }
+
+    internal var scoreTime: ScoreTime {
+        switch self {
+        case let .extended(_, scoreTime, _, _),
+            let .simple(_, scoreTime, _):
+            scoreTime
         }
     }
 
@@ -85,11 +85,11 @@ extension TempoMap.StoredEntry: Codable {
     internal init(from decoder: any Decoder) throws {
         var container = try decoder.unkeyedContainer()
 
-        let beatTime = try container.decode(BeatTime.self)
+        let scoreTime = try container.decode(ScoreTime.self)
         let tempo = try container.decode(Tempo.self)
         let extras = try container.decodeIfPresent(Extras.self)
 
-        self.init(beatTime: beatTime,
+        self.init(scoreTime: scoreTime,
                   tempo: tempo,
                   extras: extras)
     }
@@ -99,7 +99,7 @@ extension TempoMap.StoredEntry: Codable {
     internal func encode(to encoder: any Encoder) throws {
         var container = encoder.unkeyedContainer()
 
-        try container.encode(beatTime)
+        try container.encode(scoreTime)
         try container.encode(tempo)
 
         if let extras {
@@ -116,7 +116,7 @@ extension TempoMap.StoredEntry: Comparable {
 
     internal static func < (lhs: Self,
                             rhs: Self) -> Bool {
-        lhs.beatTime < rhs.beatTime
+        lhs.scoreTime < rhs.scoreTime
     }
 }
 
@@ -128,7 +128,7 @@ extension TempoMap.StoredEntry: Equatable {
 
     //
     // Identity is deliberately excluded: two entries are equal here exactly when
-    // they carry the same beat time, tempo, and extras, regardless of which
+    // they carry the same score time, tempo, and extras, regardless of which
     // `EntryID` each holds. This is what lets `insert`'s exact-duplicate check, and
     // the `codable`/`equality` tests that construct content-identical entries
     // independently, keep working — a synthesized `==` that compared identity too
@@ -136,7 +136,7 @@ extension TempoMap.StoredEntry: Equatable {
     //
     internal static func == (lhs: Self,
                              rhs: Self) -> Bool {
-        (lhs.beatTime, lhs.tempo, lhs.extras) == (rhs.beatTime, rhs.tempo, rhs.extras)
+        (lhs.scoreTime, lhs.tempo, lhs.extras) == (rhs.scoreTime, rhs.tempo, rhs.extras)
     }
 }
 

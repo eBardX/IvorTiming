@@ -4,7 +4,7 @@ public import XestiTools
 
 private import XestiNumbers
 
-/// A beat-time–indexed map of tempos.
+/// A score-time–indexed map of tempos.
 public struct TempoMap {
 
     // MARK: Public Initializers
@@ -39,7 +39,7 @@ extension TempoMap {
 
     // MARK: Public Instance Subscripts
 
-    /// Returns the interpolated tempo in effect at the given beat time.
+    /// Returns the interpolated tempo in effect at the given score time.
     ///
     /// Between two entries, the speed follows an ease-in curve: with starting and ending speeds
     /// *s* and *e* (each a tempo’s ``Tempo/numberValue``), the speed at fraction *f* of the way
@@ -47,15 +47,15 @@ extension TempoMap {
     /// in the unit of the entry the ramp starts from. For example, halfway from ♩. = 90 to
     /// ♪ = 300, the speed is 555/16 whole notes per minute, returned as ♩. = 92½.
     ///
-    /// - Parameter beatTime:   The beat time at which to query the tempo.
+    /// - Parameter scoreTime:  The score time at which to query the tempo.
     ///
-    /// - Returns:  The ``Tempo`` value in effect at `beatTime`, or
+    /// - Returns:  The ``Tempo`` value in effect at `scoreTime`, or
     ///             ``defaultTempo`` if this tempo map is empty.
-    public subscript(_ beatTime: BeatTime) -> Tempo {
+    public subscript(_ scoreTime: ScoreTime) -> Tempo {
         guard !entries.isEmpty
         else { return defaultTempo }
 
-        guard let idx = entries.firstIndex(where: { beatTime < $0.beatTime })
+        guard let idx = entries.firstIndex(where: { scoreTime < $0.scoreTime })
         else { return entries[entries.endIndex - 1].tempo }
 
         guard idx > 0
@@ -64,8 +64,8 @@ extension TempoMap {
         let startEntry = entries[idx - 1]
         let endEntry = entries[idx]
 
-        let fraction = (beatTime - startEntry.beatTime).numberValue
-            / (endEntry.beatTime - startEntry.beatTime).numberValue
+        let fraction = (scoreTime - startEntry.scoreTime).numberValue
+            / (endEntry.scoreTime - startEntry.scoreTime).numberValue
 
         let startSpeed = startEntry.tempo.numberValue
         let endSpeed = endEntry.tempo.numberValue
@@ -78,15 +78,15 @@ extension TempoMap {
 
     // MARK: Public Instance Methods
 
-    /// Inserts a tempo entry into this tempo map at the given beat time.
+    /// Inserts a tempo entry into this tempo map at the given score time.
     ///
-    /// An entry that exactly duplicates one already present — same beat time,
+    /// An entry that exactly duplicates one already present — same score time,
     /// tempo, and extras — carries no information beyond the original and is
-    /// silently ignored. Two entries at the same beat time with *different*
+    /// silently ignored. Two entries at the same score time with *different*
     /// tempos are a deliberate, meaningful step (interpolation jumps
-    /// instantly at that beat time), and are unaffected by this check.
+    /// instantly at that score time), and are unaffected by this check.
     ///
-    /// - Parameter beatTime:   The beat time at which the tempo takes effect.
+    /// - Parameter scoreTime:  The score time at which the tempo takes effect.
     /// - Parameter tempo:      The tempo to insert.
     /// - Parameter extras:     Optional extra data attached to the entry.
     ///                         Defaults to `nil`.
@@ -99,11 +99,11 @@ extension TempoMap {
     ///             if the insertion collapsed into that pre-existing
     ///             duplicate instead.
     @discardableResult
-    public mutating func insert(beatTime: BeatTime,
+    public mutating func insert(scoreTime: ScoreTime,
                                 tempo: Tempo,
                                 extras: Extras? = nil) -> (entryID: EntryID, inserted: Bool) {
         _insert(entryID: EntryID(),
-                beatTime: beatTime,
+                scoreTime: scoreTime,
                 tempo: tempo,
                 extras: extras)
     }
@@ -112,8 +112,8 @@ extension TempoMap {
     ///
     /// This tempo map keeps its own ``defaultTempo``; the default tempo of `other` is ignored.
     ///
-    /// An entry of `other` that exactly duplicates one already present — same beat time, tempo, and
-    /// extras — is ignored, as in ``insert(beatTime:tempo:extras:)``. The others keep their
+    /// An entry of `other` that exactly duplicates one already present — same score time, tempo, and
+    /// extras — is ignored, as in ``insert(scoreTime:tempo:extras:)``. The others keep their
     /// identities, except that one whose identity is already in use in this tempo map gets a new
     /// one.
     ///
@@ -134,7 +134,7 @@ extension TempoMap {
 
             entryIDs.insert(entryID)
             entries.append(StoredEntry(entryID: entryID,
-                                       beatTime: entry.beatTime,
+                                       scoreTime: entry.scoreTime,
                                        tempo: entry.tempo,
                                        extras: entry.extras))
         }
@@ -144,28 +144,28 @@ extension TempoMap {
         hasExtras = hasExtras || other.hasExtras
     }
 
-    /// Moves the tempo entry with the given identity to a new beat time,
+    /// Moves the tempo entry with the given identity to a new score time,
     /// keeping its tempo and extras, and re-sorts it into place.
     ///
     /// Unlike ``update(entryID:tempo:extras:)``, this is expected to reorder
-    /// entries — that is the point of editing the beat time itself. Two
-    /// entries legitimately ending up at the same beat time (see
-    /// ``insert(beatTime:tempo:extras:)`` for the discontinuity use case) is
+    /// entries — that is the point of editing the score time itself. Two
+    /// entries legitimately ending up at the same score time (see
+    /// ``insert(scoreTime:tempo:extras:)`` for the discontinuity use case) is
     /// not treated as a collision to reject; the moved entry simply takes
     /// its place among any others already there, exactly as a fresh
     /// insertion would.
     ///
     /// The one case where `entryID` stops identifying the moved entry afterward is
     /// when the move lands it exactly on top of another entry already
-    /// present — same beat time, tempo, and extras — the same exact-duplicate
-    /// case ``insert(beatTime:tempo:extras:)`` silently collapses. There, the
+    /// present — same score time, tempo, and extras — the same exact-duplicate
+    /// case ``insert(scoreTime:tempo:extras:)`` silently collapses. There, the
     /// moved entry merges into that pre-existing one instead of being kept
     /// separately, so `entryID` no longer names anything in the map; the returned
     /// identity is the survivor’s instead, which a caller must switch to
     /// addressing from then on.
     ///
     /// - Parameter entryID:    The identity of the entry to move.
-    /// - Parameter beatTime:   The new beat time for the entry.
+    /// - Parameter scoreTime:  The new score time for the entry.
     ///
     /// - Returns:  The identity that now addresses this entry’s content — `entryID`
     ///             itself, unless the move merged it into a pre-existing exact
@@ -173,14 +173,14 @@ extension TempoMap {
     ///             `entryID` did not identify any entry and nothing moved.
     @discardableResult
     public mutating func move(entryID: EntryID,
-                              to beatTime: BeatTime) -> EntryID? {
+                              to scoreTime: ScoreTime) -> EntryID? {
         guard let position = firstIndex(entryID: entryID)
         else { return nil }
 
         let entry = entries.remove(at: position)
 
         let (newID, _) = _insert(entryID: entryID,
-                                 beatTime: beatTime,
+                                 scoreTime: scoreTime,
                                  tempo: entry.tempo,
                                  extras: entry.extras)
 
@@ -211,17 +211,17 @@ extension TempoMap {
 
     /// Replaces the tempo entry with the given identity, in place.
     ///
-    /// Unlike a ``remove(entryID:)`` followed by an ``insert(beatTime:tempo:extras:)``, this
+    /// Unlike a ``remove(entryID:)`` followed by an ``insert(scoreTime:tempo:extras:)``, this
     /// keeps the entry’s identity and does not reorder entries. Reordering only matters when more
-    /// than one entry shares a beat time: insertion always lands after every entry already at that
-    /// beat time, so a remove-then-insert edit of one entry among ties silently changes the order of
+    /// than one entry shares a score time: insertion always lands after every entry already at that
+    /// score time, so a remove-then-insert edit of one entry among ties silently changes the order of
     /// entries that were never touched. And — unlike a position — the identity keeps addressing
     /// this same entry across any other entry’s edit, so a caller never needs to re-resolve it
     /// first.
     ///
     /// The edit can turn this entry into an exact duplicate of another one
-    /// already at the same beat time — same beat time, tempo, and extras —
-    /// the same combination ``insert(beatTime:tempo:extras:)`` silently
+    /// already at the same score time — same score time, tempo, and extras —
+    /// the same combination ``insert(scoreTime:tempo:extras:)`` silently
     /// collapses. When that happens, `entryID` always keeps addressing the
     /// entry that was just updated; the *other*, pre-existing entry is the
     /// one silently removed instead. That is the only choice consistent
@@ -252,13 +252,13 @@ extension TempoMap {
         else { return (false, nil) }
 
         entries[position] = StoredEntry(entryID: entryID,
-                                        beatTime: entries[position].beatTime,
+                                        scoreTime: entries[position].scoreTime,
                                         tempo: tempo,
                                         extras: extras)
 
         //
         // The edit may have turned this entry into an exact duplicate of another
-        // one already at the same beat time — see `insert(beatTime:tempo:extras:)`
+        // one already at the same score time — see `insert(scoreTime:tempo:extras:)`
         // for why that combination carries no information beyond a single entry.
         // Drop the other one rather than leave the duplicate in place. `StoredEntry`'s
         // own `==` already excludes identity, so comparing whole entries is enough
@@ -283,20 +283,20 @@ extension TempoMap {
 
     @discardableResult
     private mutating func _insert(entryID: EntryID,
-                                  beatTime: BeatTime,
+                                  scoreTime: ScoreTime,
                                   tempo: Tempo,
                                   extras: Extras?) -> (entryID: EntryID, inserted: Bool) {
-        if let existing = firstIndex(beatTime: beatTime,
+        if let existing = firstIndex(scoreTime: scoreTime,
                                      tempo: tempo,
                                      extras: extras) {
             return (entries[existing].entryID, false)
         }
 
         entries.insert(StoredEntry(entryID: entryID,
-                                   beatTime: beatTime,
+                                   scoreTime: scoreTime,
                                    tempo: tempo,
                                    extras: extras),
-                       at: insertionIndex(for: beatTime))
+                       at: insertionIndex(for: scoreTime))
 
         if extras != nil {
             hasExtras = true
@@ -314,9 +314,9 @@ extension TempoMap: Codable {
 
     /// Creates a tempo map by decoding from the provided decoder.
     ///
-    /// Entries that exactly duplicate one another — same beat time, tempo, and
+    /// Entries that exactly duplicate one another — same score time, tempo, and
     /// extras — are collapsed, keeping the first occurrence, the same rule
-    /// ``insert(beatTime:tempo:extras:)`` applies to a live tempo map. This is
+    /// ``insert(scoreTime:tempo:extras:)`` applies to a live tempo map. This is
     /// needed here, not just belt-and-suspenders: a document saved before that dedup
     /// rule existed can have duplicates already baked into its encoded form, and
     /// decoding is the only place left to catch those.

@@ -6,6 +6,9 @@ public import XestiTools
 private import Foundation
 
 /// A non-negative duration of wall-clock time, measured in microseconds.
+///
+/// A wall duration is the length of time between two wall times, as a clock on the wall would
+/// measure it. Unlike a ``ScoreDuration``, it doesn’t depend on the tempo.
 public struct WallDuration {
 
     // MARK: Public Initializers

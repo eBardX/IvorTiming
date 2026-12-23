@@ -15,14 +15,14 @@ extension TempoMap {
 
         // MARK: Public Instance Properties
 
-        /// The beat time at which the tempo takes effect.
-        public let beatTime: BeatTime
-
         /// The stable identity of the entry.
         public let entryID: EntryID
 
         /// The extra data attached to the entry, if any.
         public let extras: Extras?
+
+        /// The score time at which the tempo takes effect.
+        public let scoreTime: ScoreTime
 
         /// The tempo of the entry.
         public let tempo: Tempo
@@ -30,9 +30,9 @@ extension TempoMap {
         // MARK: Internal Initializers
 
         internal init(_ entry: StoredEntry) {
-            self.beatTime = entry.beatTime
             self.entryID = entry.entryID
             self.extras = entry.extras
+            self.scoreTime = entry.scoreTime
             self.tempo = entry.tempo
         }
     }

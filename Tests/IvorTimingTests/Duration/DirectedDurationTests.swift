@@ -13,17 +13,17 @@ struct DirectedDurationTests {
 extension DirectedDurationTests {
     @Test
     func codable() throws {
-        let original = DirectedDuration(duration: BeatDuration(2), direction: .forward)
+        let original = DirectedDuration(duration: ScoreDuration(2), direction: .forward)
         let data = try JSONEncoder().encode(original)
-        let decoded = try JSONDecoder().decode(DirectedDuration<BeatDuration>.self, from: data)
+        let decoded = try JSONDecoder().decode(DirectedDuration<ScoreDuration>.self, from: data)
 
         #expect(decoded == original)
     }
 
     @Test
     func codable_inconsistentDirectionThrows() throws {
-        let moving = try encodedJSON(DirectedDuration(duration: BeatDuration(2), direction: .forward))
-        let still = try encodedJSON(DirectedDuration(duration: BeatDuration.zero, direction: .same))
+        let moving = try encodedJSON(DirectedDuration(duration: ScoreDuration(2), direction: .forward))
+        let still = try encodedJSON(DirectedDuration(duration: ScoreDuration.zero, direction: .same))
 
         // Swap the durations, so that each direction is paired with the wrong one.
         let movingByZero = moving.replacingOccurrences(of: "2", with: "0")
@@ -34,24 +34,24 @@ extension DirectedDurationTests {
 
         for json in [movingByZero, stillByTwo] {
             #expect(throws: DecodingError.self) {
-                try JSONDecoder().decode(DirectedDuration<BeatDuration>.self, from: Data(json.utf8))
+                try JSONDecoder().decode(DirectedDuration<ScoreDuration>.self, from: Data(json.utf8))
             }
         }
     }
 
     @Test
     func equality() {
-        let d1 = DirectedDuration(duration: BeatDuration(2), direction: .forward)
-        let d2 = DirectedDuration(duration: BeatDuration(2), direction: .forward)
+        let d1 = DirectedDuration(duration: ScoreDuration(2), direction: .forward)
+        let d2 = DirectedDuration(duration: ScoreDuration(2), direction: .forward)
 
         #expect(d1 == d2)
     }
 
     @Test
     func inequality() {
-        let d1 = DirectedDuration(duration: BeatDuration(1), direction: .forward)
-        let d2 = DirectedDuration(duration: BeatDuration(2), direction: .forward)
-        let d3 = DirectedDuration(duration: BeatDuration(1), direction: .backward)
+        let d1 = DirectedDuration(duration: ScoreDuration(1), direction: .forward)
+        let d2 = DirectedDuration(duration: ScoreDuration(2), direction: .forward)
+        let d3 = DirectedDuration(duration: ScoreDuration(1), direction: .backward)
 
         #expect(d1 != d2)
         #expect(d1 != d3)
@@ -59,34 +59,34 @@ extension DirectedDurationTests {
 
     @Test
     func init_backward() {
-        let d = DirectedDuration(duration: BeatDuration(3), direction: .backward)
+        let d = DirectedDuration(duration: ScoreDuration(3), direction: .backward)
 
         #expect(d.direction == .backward)
-        #expect(d.duration == BeatDuration(3))
+        #expect(d.duration == ScoreDuration(3))
     }
 
     @Test
     func init_forward() {
-        let d = DirectedDuration(duration: BeatDuration(1), direction: .forward)
+        let d = DirectedDuration(duration: ScoreDuration(1), direction: .forward)
 
         #expect(d.direction == .forward)
-        #expect(d.duration == BeatDuration(1))
+        #expect(d.duration == ScoreDuration(1))
     }
 
     @Test
     func init_inconsistentDirection_traps() async {
         await #expect(processExitsWith: .failure) {
-            _ = DirectedDuration(duration: BeatDuration(1), direction: .same)
+            _ = DirectedDuration(duration: ScoreDuration(1), direction: .same)
         }
 
         await #expect(processExitsWith: .failure) {
-            _ = DirectedDuration(duration: BeatDuration.zero, direction: .forward)
+            _ = DirectedDuration(duration: ScoreDuration.zero, direction: .forward)
         }
     }
 
     @Test
     func init_zero() {
-        let d = DirectedDuration(duration: BeatDuration.zero, direction: .same)
+        let d = DirectedDuration(duration: ScoreDuration.zero, direction: .same)
 
         #expect(d.direction == .same)
         #expect(d.duration == .zero)

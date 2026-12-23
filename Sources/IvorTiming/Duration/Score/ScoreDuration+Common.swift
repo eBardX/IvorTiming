@@ -2,7 +2,7 @@
 
 private import XestiNumbers
 
-extension BeatDuration {
+extension ScoreDuration {
 
     // MARK: Public Type Properties
 

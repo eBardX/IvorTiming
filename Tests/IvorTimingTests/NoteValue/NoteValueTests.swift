@@ -15,12 +15,12 @@ extension NoteValueTests {
                       frac(1, 256),      // shorter than a 128th
                       frac(15, 1)])      // more than 3 tied values
     func decompose_fallback_isNil(duration: Number) {
-        #expect(NoteValue.decompose(BeatDuration(duration)) == nil)
+        #expect(NoteValue.decompose(ScoreDuration(duration)) == nil)
     }
 
     @Test
     func decompose_inexactOrZero_isNil() {
-        #expect(NoteValue.decompose(BeatDuration(0.25)) == nil)
+        #expect(NoteValue.decompose(ScoreDuration(0.25)) == nil)
         #expect(NoteValue.decompose(.zero) == nil)
     }
 
@@ -37,7 +37,7 @@ extension NoteValueTests {
                       (frac(1, 15), [NoteValue(exponent: -3, tuplet: 15)])])
     func decompose_testVectors(duration: Number,
                                expected: [NoteValue?]) throws {
-        let values = try #require(NoteValue.decompose(BeatDuration(duration)))
+        let values = try #require(NoteValue.decompose(ScoreDuration(duration)))
 
         #expect(values == expected)
         #expect(values.reduce(Number(0)) { $0 + $1.duration } == duration)

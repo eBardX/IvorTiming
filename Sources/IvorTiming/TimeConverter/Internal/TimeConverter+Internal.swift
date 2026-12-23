@@ -7,8 +7,8 @@ extension TimeConverter {
 
     // MARK: Internal Instance Methods
 
-    internal func floorIndex(for beatTime: BeatTime) -> Int {
-        guard let idx = entries.firstIndex(where: { beatTime < $0.beatTime })
+    internal func floorIndex(for scoreTime: ScoreTime) -> Int {
+        guard let idx = entries.firstIndex(where: { scoreTime < $0.scoreTime })
         else { return entries.count - 1 }
 
         return idx - 1
@@ -30,39 +30,39 @@ extension TimeConverter {
         for index in entries.indices {
             let startTempo = entries[index].tempo.numberValue
 
-            let beatDuration: BeatDuration
+            let scoreDuration: ScoreDuration
             let tempoChange: Number
 
             if index < entries.count - 1 {
-                beatDuration = entries[index + 1].beatTime - entries[index].beatTime
+                scoreDuration = entries[index + 1].scoreTime - entries[index].scoreTime
                 tempoChange = entries[index + 1].tempo.numberValue - startTempo
             } else {
-                beatDuration = 1
+                scoreDuration = 1
                 tempoChange = 0
             }
 
-            let beatLength = beatDuration.numberValue
+            let scoreLength = scoreDuration.numberValue
             let wallDuration: WallDuration
 
             if tempoChange < 0 {
                 let scale = sqrt(-tempoChange / startTempo)
 
-                wallDuration = WallDuration(seconds: (beatLength * secondsPerMinute / sqrt(startTempo * -tempoChange) * atanh(scale)).doubleValue)
+                wallDuration = WallDuration(seconds: (scoreLength * secondsPerMinute / sqrt(startTempo * -tempoChange) * atanh(scale)).doubleValue)
             } else if tempoChange > 0 {
                 let scale = sqrt(tempoChange / startTempo)
 
-                wallDuration = WallDuration(seconds: (beatLength * secondsPerMinute / sqrt(startTempo * tempoChange) * atan(scale)).doubleValue)
+                wallDuration = WallDuration(seconds: (scoreLength * secondsPerMinute / sqrt(startTempo * tempoChange) * atan(scale)).doubleValue)
             } else {
-                wallDuration = WallDuration(seconds: (beatLength * secondsPerMinute / startTempo).doubleValue)
+                wallDuration = WallDuration(seconds: (scoreLength * secondsPerMinute / startTempo).doubleValue)
             }
 
             let wallTime: WallTime = if index == 0 {
-                WallTime(seconds: (entries[0].beatTime.numberValue * secondsPerMinute / startTempo).doubleValue)
+                WallTime(seconds: (entries[0].scoreTime.numberValue * secondsPerMinute / startTempo).doubleValue)
             } else {
                 entries[index - 1].wallTime + entries[index - 1].wallDuration
             }
 
-            entries[index].beatDuration = beatDuration
+            entries[index].scoreDuration = scoreDuration
             entries[index].tempoChange = tempoChange
             entries[index].wallDuration = wallDuration
             entries[index].wallTime = wallTime

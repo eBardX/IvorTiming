@@ -2,8 +2,8 @@
 
 /// The basis used to measure time in a musical context.
 public enum TimeBasis {
-    /// Musical beat time, measured in whole notes.
-    case beat
+    /// Musical score time, measured in whole notes.
+    case score
 
     /// Wall-clock time, measured in seconds.
     case wall
@@ -30,7 +30,7 @@ extension TimeBasis {
 
     // MARK: Private Type Properties
 
-    private static let timeBases: [String: Self] = ["beat": .beat,
+    private static let timeBases: [String: Self] = ["score": .score,
                                                     "wall": .wall]
 }
 
@@ -86,8 +86,8 @@ extension TimeBasis: CustomStringConvertible {
     /// The string representation of this time basis.
     public var description: String {
         switch self {
-        case .beat:
-            "beat"
+        case .score:
+            "score"
 
         case .wall:
             "wall"

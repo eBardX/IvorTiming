@@ -4,69 +4,69 @@
 import Testing
 import XestiNumbers
 
-struct BeatTimeArithmeticTests {
+struct ScoreTimeArithmeticTests {
 }
 
 // MARK: -
 
-extension BeatTimeArithmeticTests {
+extension ScoreTimeArithmeticTests {
     @Test
     func advancingInPlace() {
-        var time = BeatTime(1)
+        var time = ScoreTime(1)
 
-        time += BeatDuration(2)
+        time += ScoreDuration(2)
 
-        #expect(time == BeatTime(3))
+        #expect(time == ScoreTime(3))
     }
 
     @Test
     func difference_laterTime_traps() async {
         await #expect(processExitsWith: .failure) {
-            _ = BeatTime(1) - BeatTime(2)
+            _ = ScoreTime(1) - ScoreTime(2)
         }
     }
 
     @Test
     func operators() {
-        #expect(BeatTime(1) + BeatDuration(2) == BeatTime(3))
-        #expect(BeatTime(3) - BeatDuration(2) == BeatTime(1))
-        #expect(BeatTime(3) - BeatTime(1) == BeatDuration(2))
+        #expect(ScoreTime(1) + ScoreDuration(2) == ScoreTime(3))
+        #expect(ScoreTime(3) - ScoreDuration(2) == ScoreTime(1))
+        #expect(ScoreTime(3) - ScoreTime(1) == ScoreDuration(2))
     }
 
     @Test
     func retreating_pastZero_traps() async {
         await #expect(processExitsWith: .failure) {
-            _ = BeatTime(1) - BeatDuration(2)
+            _ = ScoreTime(1) - ScoreDuration(2)
         }
     }
 
     @Test
     func retreatingInPlace() {
-        var time = BeatTime(3)
+        var time = ScoreTime(3)
 
-        time -= BeatDuration(2)
+        time -= ScoreDuration(2)
 
-        #expect(time == BeatTime(1))
+        #expect(time == ScoreTime(1))
     }
 
     @Test
     func scaling() {
-        #expect(BeatTime(2) * Number(3) == BeatTime(6))
+        #expect(ScoreTime(2) * Number(3) == ScoreTime(6))
     }
 
     @Test
     func scaling_negativeFactor_traps() async {
         await #expect(processExitsWith: .failure) {
-            _ = BeatTime(2) * Number(-1)
+            _ = ScoreTime(2) * Number(-1)
         }
     }
 
     @Test
     func scalingInPlace() {
-        var time = BeatTime(2)
+        var time = ScoreTime(2)
 
         time *= Number(3)
 
-        #expect(time == BeatTime(6))
+        #expect(time == ScoreTime(6))
     }
 }

@@ -12,67 +12,6 @@ struct TimeConverterTests {
 
 extension TimeConverterTests {
     @Test
-    func scoreTime_beforeFirstEntry() {
-        let t120 = Tempo(120)
-        var tmap = TempoMap()
-
-        tmap.insert(scoreTime: ScoreTime(1), tempo: t120)
-
-        let tconv = TimeConverter(tempoMap: tmap)
-
-        #expect(tconv.scoreTime(at: WallTime(0)) == ScoreTime(0))
-        #expect(tconv.scoreTime(at: WallTime(1_000_000)) == scoreTime(1, 2))
-    }
-
-    @Test
-    func scoreTime_constantTempo120() {
-        let t120 = Tempo(120)
-        var tmap = TempoMap()
-
-        tmap.insert(scoreTime: .zero, tempo: t120)
-
-        let tconv = TimeConverter(tempoMap: tmap)
-
-        #expect(tconv.scoreTime(at: WallTime(0)) == ScoreTime(0))
-        #expect(tconv.scoreTime(at: WallTime(1_000_000)) == scoreTime(1, 2))
-        #expect(tconv.scoreTime(at: WallTime(2_000_000)) == ScoreTime(1))
-    }
-
-    @Test
-    func scoreTime_constantTempo60() {
-        let tconv = TimeConverter(tempoMap: TempoMap())
-
-        #expect(tconv.scoreTime(at: WallTime(0)) == ScoreTime(0))
-        #expect(tconv.scoreTime(at: WallTime(2_000_000)) == scoreTime(1, 2))
-        #expect(tconv.scoreTime(at: WallTime(4_000_000)) == ScoreTime(1))
-    }
-
-    @Test
-    func scoreTime_insideRamp() {
-        var rising = TempoMap()
-
-        rising.insert(scoreTime: ScoreTime(0), tempo: Tempo(60))
-        rising.insert(scoreTime: ScoreTime(1), tempo: Tempo(120))
-
-        // From 15 to 30 whole notes per minute over one whole note, the wall time at beat b is
-        // 4·atan(b) seconds, so the score time at 2 seconds is tan(1/2).
-        let risingBeat = TimeConverter(tempoMap: rising).scoreTime(at: WallTime(2_000_000))
-
-        #expect(abs(risingBeat.numberValue.doubleValue - 0.546302) < 0.00001)
-
-        var falling = TempoMap()
-
-        falling.insert(scoreTime: ScoreTime(0), tempo: Tempo(120))
-        falling.insert(scoreTime: ScoreTime(2), tempo: Tempo(60))
-
-        // From 30 to 15 over two whole notes, it’s 4√2·atanh(b / 2√2) seconds, so the score time
-        // at 2 seconds is 2√2·tanh(1 / 2√2).
-        let fallingBeat = TimeConverter(tempoMap: falling).scoreTime(at: WallTime(2_000_000))
-
-        #expect(abs(fallingBeat.numberValue.doubleValue - 0.960316) < 0.00001)
-    }
-
-    @Test
     func dottedQuarter67_isExactOverFiveMinutes() {
         // ♩. = 67 is 201/8 whole notes per minute, stored exactly, so five minutes is exactly
         // 1005/8 whole notes.
@@ -136,6 +75,67 @@ extension TimeConverterTests {
         let wallTime = tconv.wallTime(at: scoreTime)
 
         #expect(tconv.scoreTime(at: wallTime) == scoreTime)
+    }
+
+    @Test
+    func scoreTime_beforeFirstEntry() {
+        let t120 = Tempo(120)
+        var tmap = TempoMap()
+
+        tmap.insert(scoreTime: ScoreTime(1), tempo: t120)
+
+        let tconv = TimeConverter(tempoMap: tmap)
+
+        #expect(tconv.scoreTime(at: WallTime(0)) == ScoreTime(0))
+        #expect(tconv.scoreTime(at: WallTime(1_000_000)) == scoreTime(1, 2))
+    }
+
+    @Test
+    func scoreTime_constantTempo120() {
+        let t120 = Tempo(120)
+        var tmap = TempoMap()
+
+        tmap.insert(scoreTime: .zero, tempo: t120)
+
+        let tconv = TimeConverter(tempoMap: tmap)
+
+        #expect(tconv.scoreTime(at: WallTime(0)) == ScoreTime(0))
+        #expect(tconv.scoreTime(at: WallTime(1_000_000)) == scoreTime(1, 2))
+        #expect(tconv.scoreTime(at: WallTime(2_000_000)) == ScoreTime(1))
+    }
+
+    @Test
+    func scoreTime_constantTempo60() {
+        let tconv = TimeConverter(tempoMap: TempoMap())
+
+        #expect(tconv.scoreTime(at: WallTime(0)) == ScoreTime(0))
+        #expect(tconv.scoreTime(at: WallTime(2_000_000)) == scoreTime(1, 2))
+        #expect(tconv.scoreTime(at: WallTime(4_000_000)) == ScoreTime(1))
+    }
+
+    @Test
+    func scoreTime_insideRamp() {
+        var rising = TempoMap()
+
+        rising.insert(scoreTime: ScoreTime(0), tempo: Tempo(60))
+        rising.insert(scoreTime: ScoreTime(1), tempo: Tempo(120))
+
+        // From 15 to 30 whole notes per minute over one whole note, the wall time at beat b is
+        // 4·atan(b) seconds, so the score time at 2 seconds is tan(1/2).
+        let risingBeat = TimeConverter(tempoMap: rising).scoreTime(at: WallTime(2_000_000))
+
+        #expect(abs(risingBeat.numberValue.doubleValue - 0.546302) < 0.00001)
+
+        var falling = TempoMap()
+
+        falling.insert(scoreTime: ScoreTime(0), tempo: Tempo(120))
+        falling.insert(scoreTime: ScoreTime(2), tempo: Tempo(60))
+
+        // From 30 to 15 over two whole notes, it’s 4√2·atanh(b / 2√2) seconds, so the score time
+        // at 2 seconds is 2√2·tanh(1 / 2√2).
+        let fallingBeat = TimeConverter(tempoMap: falling).scoreTime(at: WallTime(2_000_000))
+
+        #expect(abs(fallingBeat.numberValue.doubleValue - 0.960316) < 0.00001)
     }
 
     @Test

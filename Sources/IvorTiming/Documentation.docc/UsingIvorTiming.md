@@ -223,8 +223,9 @@ find where the grid continues after a given time, use
 ### Meters
 
 A ``Meter`` is one or more numerator groups over a denominator, such as 3/4,
-2+2+3/8, or 4/3, or it is ``Meter/free``, with no bar length and no beats. It
-never changes timing: score time counts whole notes whatever the meter.
+2+2+3/8, or 4/3; several such terms, such as 3/4+3/8; or ``Meter/free``, with
+no bar length and no beats. It never changes timing: score time counts whole
+notes whatever the meter.
 
 ```swift
 let meter = Meter(plain: "6/8")!
@@ -236,7 +237,8 @@ meter.scaled(by: 2).plain                       // "6/4"
 
 ``Meter/pulse`` gives the felt beats, which can be uneven: a quarter, a
 quarter, and a dotted quarter for 2+2+3/8. ``Meter/evenPulse`` is the length
-they share, or `nil` if they differ.
+they share, or `nil` if they differ. ``Meter/merged`` brings several terms over
+one denominator, for a format that can only write one: 3/4+3/8 becomes 6+3/8.
 
 ### Note values
 

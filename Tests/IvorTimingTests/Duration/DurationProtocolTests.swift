@@ -13,17 +13,17 @@ struct DurationProtocolTests {
 
 extension DurationProtocolTests {
     @Test
-    func formatted_scoreDuration() {
-        let duration: any DurationProtocol = ScoreDuration(4)
-
-        #expect(!duration.formatted().characters.isEmpty)
-    }
-
-    @Test
     func formatted_otherType() {
         let duration: any DurationProtocol = TickDuration(ticks: 3)
 
         #expect(String(duration.formatted().characters) == "3 ticks")
+    }
+
+    @Test
+    func formatted_scoreDuration() {
+        let duration: any DurationProtocol = ScoreDuration(4)
+
+        #expect(!duration.formatted().characters.isEmpty)
     }
 
     @Test
@@ -34,17 +34,17 @@ extension DurationProtocolTests {
     }
 
     @Test
-    func plain_scoreDuration() {
-        let duration: any DurationProtocol = ScoreDuration(4)
-
-        #expect(duration.plain == "4")
-    }
-
-    @Test
     func plain_otherType() {
         let duration: any DurationProtocol = TickDuration(ticks: 3)
 
         #expect(duration.plain == "3 ticks")
+    }
+
+    @Test
+    func plain_scoreDuration() {
+        let duration: any DurationProtocol = ScoreDuration(4)
+
+        #expect(duration.plain == "4")
     }
 
     @Test

@@ -13,17 +13,17 @@ struct TimeProtocolTests {
 
 extension TimeProtocolTests {
     @Test
-    func formatted_scoreTime() {
-        let time: any TimeProtocol = ScoreTime(4)
-
-        #expect(!time.formatted().characters.isEmpty)
-    }
-
-    @Test
     func formatted_otherType() {
         let time: any TimeProtocol = TickTime(ticks: 3)
 
         #expect(String(time.formatted().characters) == "tick 3")
+    }
+
+    @Test
+    func formatted_scoreTime() {
+        let time: any TimeProtocol = ScoreTime(4)
+
+        #expect(!time.formatted().characters.isEmpty)
     }
 
     @Test
@@ -34,17 +34,17 @@ extension TimeProtocolTests {
     }
 
     @Test
-    func plain_scoreTime() {
-        let time: any TimeProtocol = ScoreTime(4)
-
-        #expect(time.plain == "4")
-    }
-
-    @Test
     func plain_otherType() {
         let time: any TimeProtocol = TickTime(ticks: 3)
 
         #expect(time.plain == "tick 3")
+    }
+
+    @Test
+    func plain_scoreTime() {
+        let time: any TimeProtocol = ScoreTime(4)
+
+        #expect(time.plain == "4")
     }
 
     @Test

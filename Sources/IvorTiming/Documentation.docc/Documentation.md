@@ -72,6 +72,7 @@ conversion, quantization, meters, note values, and error handling.
 ### Meter
 
 - ``Meter``
+- ``Meter/Term``
 
 ### Note values
 

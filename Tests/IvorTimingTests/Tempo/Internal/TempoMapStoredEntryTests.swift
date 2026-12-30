@@ -13,18 +13,6 @@ struct TempoMapStoredEntryTests {
 
 extension TempoMapStoredEntryTests {
     @Test
-    func scoreTime() {
-        let t120 = Tempo(120)
-        let simple = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
-        let extended = TempoMap.StoredEntry(scoreTime: ScoreTime(2),
-                                            tempo: t120,
-                                            extras: Extras(elements: [Extra(name: "tag")]))
-
-        #expect(simple.scoreTime == ScoreTime(1))
-        #expect(extended.scoreTime == ScoreTime(2))
-    }
-
-    @Test
     func codable() throws {
         let t120 = Tempo(120)
         let simple = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
@@ -133,6 +121,18 @@ extension TempoMapStoredEntryTests {
         let entry = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: extrasValue)
 
         #expect(entry.extras == extrasValue)
+    }
+
+    @Test
+    func scoreTime() {
+        let t120 = Tempo(120)
+        let simple = TempoMap.StoredEntry(scoreTime: ScoreTime(1), tempo: t120, extras: nil)
+        let extended = TempoMap.StoredEntry(scoreTime: ScoreTime(2),
+                                            tempo: t120,
+                                            extras: Extras(elements: [Extra(name: "tag")]))
+
+        #expect(simple.scoreTime == ScoreTime(1))
+        #expect(extended.scoreTime == ScoreTime(2))
     }
 
     @Test
